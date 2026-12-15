@@ -1,19 +1,33 @@
-// Adds a content hash to the asset URLs in public/index.html.
+// Adds content hashes to asset URLs in public/index.html and public/karyon.html.
 //
 // soareverix.com serves JS and CSS with a 4-hour browser cache but never caches
-// the HTML, so without this a visitor can get new HTML running yesterday's code.
+// HTML, so without this a visitor can get new HTML running yesterday's code.
 // Runs on every Cloudflare build through "postinstall", since the build command
 // is `npm ci`. Run it by hand with `npm run stamp`.
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 
-const PAGE = 'public/index.html';
-let html = fs.readFileSync(PAGE, 'utf8');
-for (const name of ['karyon.css', 'ascii.js', 'app.js']) {
-  const hash = createHash('sha256').update(fs.readFileSync(`public/assets/${name}`)).digest('hex').slice(0, 10);
-  const url = new RegExp(`assets/${name.replace('.', '\\.')}(\\?v=[0-9a-f]+)?"`, 'g');
-  if (!url.test(html)) throw new Error(`${PAGE} does not reference ${name}`);
-  html = html.replace(url, `assets/${name}?v=${hash}"`);
-  console.log(`${name}?v=${hash}`);
+function stampFile(page, assets) {
+  let html = fs.readFileSync(page, 'utf8');
+  for (const [relPath, filePath] of assets) {
+    const hash = createHash('sha256').update(fs.readFileSync(filePath)).digest('hex').slice(0, 10);
+    const escaped = relPath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const url = new RegExp(`${escaped}(\\?v=[0-9a-f]+)?"`, 'g');
+    if (!url.test(html)) throw new Error(`${page} does not reference ${relPath}`);
+    html = html.replace(url, `${relPath}?v=${hash}"`);
+    console.log(`${page}: ${relPath}?v=${hash}`);
+  }
+  fs.writeFileSync(page, html);
 }
-fs.writeFileSync(PAGE, html);
+
+stampFile('public/index.html', [
+  ['tapestry-data/index.js', 'public/tapestry-data/index.js'],
+]);
+
+if (fs.existsSync('public/karyon.html')) {
+  stampFile('public/karyon.html', [
+    ['assets/karyon.css', 'public/assets/karyon.css'],
+    ['assets/ascii.js', 'public/assets/ascii.js'],
+    ['assets/app.js', 'public/assets/app.js'],
+  ]);
+}

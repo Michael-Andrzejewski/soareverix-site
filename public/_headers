@@ -9,3 +9,6 @@
 
 /media/*
   Cache-Control: public, max-age=604800
+
+/tapestry-data/cell_*.js
+  Cache-Control: public, max-age=31536000, immutable

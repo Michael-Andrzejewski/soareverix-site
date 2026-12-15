@@ -2,143 +2,1391 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Soareverix · Karyon</title>
-<meta name="description" content="Karyon, an agent attempting CEV for Michael Andrzejewski (Soareverix), talks with visitors about Michael: AI alignment research, Diversified Utopia, Staravorix, Vintage Story mods, and the things he has made.">
-<meta name="theme-color" content="#040302">
-<meta property="og:title" content="Soareverix · Karyon">
-<meta property="og:description" content="Ask Karyon, an agent attempting CEV for Michael Andrzejewski, anything about him.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link id="font" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" media="print">
-<link rel="stylesheet" href="assets/karyon.css?v=7aab46551a">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23040302'/%3E%3Cpath d='M4 17c6-9 18-9 24 0-6 7-18 7-24 0z' fill='none' stroke='%23f0b450' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='4.5' fill='%23f0b450'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soareverix · Michael Andrzejewski</title>
+<meta name="description" content="Soareverix (Michael Andrzejewski): an interactive 7x7 ASCII tapestry of hope, Staravorix, AI alignment research, and videogames.">
+<meta name="theme-color" content="#08090b">
+<meta property="og:title" content="Soareverix · Michael Andrzejewski">
+<meta property="og:description" content="An interactive 7x7 ASCII tapestry of worlds, games, AI alignment research, Staravorix, and hopes.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%2308090b'/%3E%3Cpath d='M20 4C21.5 14 26 18.5 36 20C26 21.5 21.5 26 20 36C18.5 26 14 21.5 4 20C14 18.5 18.5 14 20 4Z' fill='%23f0b35a'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #08090b;
+    --panel: rgba(16, 18, 22, .94);
+    --side-bg: #0e1015;
+    --surface: #151820;
+    --ink: #ece6d9;
+    --prose: #dfd9cc;
+    --dim: #8b919b;
+    --rule: #262a32;
+    --rule-strong: #383e4a;
+    --accent: #f0b35a;
+    --accent-dim: rgba(240, 179, 90, .14);
+    --side-w: 368px;
+    --view-cx: 50vw;
+    --mono: Consolas, "Cascadia Mono", Menlo, "DejaVu Sans Mono", monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink);
+    font: 13px/1.45 var(--mono);
+  }
+  #world {
+    position: fixed; inset: 0; width: 100vw; height: 100vh; display: block;
+    touch-action: none; cursor: grab; outline: 0;
+  }
+  #world.drag { cursor: grabbing; }
+  #world.over { cursor: pointer; }
+
+  .hud { position: fixed; background: var(--panel); border: 1px solid var(--rule); padding: 6px 10px; z-index: 10; }
+  #head { top: 12px; left: 12px; max-width: calc(100vw - 24px); }
+  body.side-open #head { max-width: calc(100vw - var(--side-w) - 24px); }
+  #head b { font-weight: 600; }
+  #head a { color: var(--dim); text-decoration: none; margin-left: 8px; }
+  #head a:hover { color: var(--accent); }
+  #tally { color: var(--dim); }
+
+  #tools {
+    top: 12px; right: 12px; display: flex; gap: 4px; padding: 4px;
+    transition: right 160ms ease;
+  }
+  body.side-open #tools { right: calc(var(--side-w) + 12px); }
+
+  #status {
+    bottom: 12px; left: 12px; color: var(--dim);
+    max-width: calc(100vw - 24px);
+  }
+  body.side-open #status { max-width: calc(100vw - var(--side-w) - 24px); }
+
+  #focus {
+    bottom: 12px; left: var(--view-cx); transform: translateX(-50%);
+    display: none; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: center;
+    width: max-content; max-width: calc(100vw - 24px);
+    transition: left 160ms ease;
+  }
+  body.side-open #focus { max-width: calc(100vw - var(--side-w) - 24px); }
+  #focus.on { display: flex; }
+  #focusText { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  #focusText i { font-style: normal; color: var(--dim); }
+  .group { display: flex; gap: 4px; }
+
+  button {
+    font: inherit; color: var(--ink); background: none; border: 1px solid var(--rule);
+    padding: 2px 8px; cursor: pointer; min-height: 26px;
+  }
+  button:hover { border-color: var(--accent); color: var(--accent); }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  button[aria-pressed="true"], button.active {
+    border-color: var(--accent); color: var(--accent); background: var(--accent-dim);
+  }
+
+  /* Right Sidebar */
+  #sidebar {
+    position: fixed; top: 0; right: 0; bottom: 0; width: var(--side-w);
+    background: var(--side-bg); border-left: 1px solid var(--rule);
+    display: flex; flex-direction: column; z-index: 20;
+    transform: translateX(100%); transition: transform 160ms ease;
+  }
+  body.side-open #sidebar { transform: translateX(0); }
+
+  .side-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 12px; border-bottom: 1px solid var(--rule); gap: 8px; flex-shrink: 0;
+  }
+  .side-tabs { display: flex; gap: 4px; }
+  .side-tabs button {
+    border-color: transparent; color: var(--dim); padding: 3px 10px;
+  }
+  .side-tabs button:hover { color: var(--ink); border-color: var(--rule); }
+  .side-tabs button.active {
+    color: var(--accent); border-color: var(--accent); background: var(--accent-dim);
+  }
+  .side-close { min-width: 28px; padding: 2px 6px; color: var(--dim); }
+
+  .side-body {
+    flex: 1 1 auto; overflow-y: auto; padding: 14px 16px 24px;
+    scrollbar-width: thin; scrollbar-color: var(--rule-strong) transparent;
+  }
+  .side-body[hidden] { display: none; }
+
+  .sec { padding-top: 14px; margin-top: 14px; border-top: 1px solid var(--rule); }
+  .sec:first-child { padding-top: 0; margin-top: 0; border-top: 0; }
+  .sec-label {
+    font-size: 11px; color: var(--dim); margin: 0 0 8px; font-weight: 600;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+
+  .meta-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    color: var(--dim); font-size: 12px; margin-bottom: 6px;
+  }
+  .meta-top .coord { color: var(--accent); }
+  .nav-step { display: flex; gap: 4px; }
+  .nav-step button { min-height: 22px; padding: 0 7px; font-size: 12px; }
+
+  h2.cell-title {
+    margin: 0 0 4px; font: 600 17px/1.3 var(--sans); color: var(--ink);
+  }
+  .cell-by { font-size: 12px; color: var(--dim); margin: 0; }
+
+  .prose {
+    font: 13.5px/1.6 var(--sans); color: var(--prose); margin: 0;
+  }
+  .prose p { margin: 0 0 10px; }
+  .prose p:last-child { margin-bottom: 0; }
+  .prose-lead { color: var(--ink); }
+
+  .frame-note {
+    margin-top: 10px; padding: 8px 10px; border-left: 2px solid var(--accent);
+    background: var(--surface); font: 13px/1.5 var(--sans); color: var(--ink);
+  }
+  .frame-note b { font: 600 11px/1 var(--mono); color: var(--accent); display: block; margin-bottom: 4px; }
+
+  .sources { margin: 10px 0 0; padding: 0 0 0 16px; font: 12px/1.5 var(--sans); color: var(--dim); }
+  .sources li { margin-bottom: 3px; }
+
+  /* Frame controls */
+  .frame-head {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+    margin-bottom: 8px; font-size: 12px;
+  }
+  .frame-head strong { color: var(--ink); font-weight: 600; }
+  .frame-head span { color: var(--dim); }
+
+  input[type="range"].scrubber {
+    width: 100%; margin: 4px 0 10px; accent-color: var(--accent); cursor: pointer;
+  }
+  .page-strip {
+    display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px;
+  }
+  .page-strip button { min-width: 30px; padding: 2px 6px; font-size: 12px; }
+
+  .ctrl-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .ctrl-row button { font-size: 12px; }
+
+  .stats-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px;
+    font-size: 12px;
+  }
+  .stat-k { color: var(--dim); font-size: 11px; display: block; }
+  .stat-v { color: var(--ink); }
+
+  /* Neighbors & Lineage */
+  .link-list { display: flex; flex-direction: column; gap: 4px; }
+  .link-btn {
+    display: flex; align-items: baseline; gap: 8px; width: 100%; text-align: left;
+    padding: 5px 8px; border: 1px solid var(--rule); background: transparent;
+    color: var(--ink); font-size: 12px; min-height: 28px;
+  }
+  .link-btn:hover { border-color: var(--accent); background: var(--accent-dim); color: var(--ink); }
+  .link-tag { color: var(--accent); flex-shrink: 0; min-width: 48px; }
+  .link-name {
+    font-family: var(--sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .link-empty { color: var(--dim); font-size: 12px; }
+
+  /* 7x7 mini locator */
+  .minimap {
+    display: grid; gap: 3px; width: fit-content;
+  }
+  .mini-cell {
+    width: 34px; height: 24px; padding: 0; font-size: 10px; line-height: 1;
+    border: 1px solid var(--rule); background: var(--surface); color: var(--dim);
+    min-height: 0; display: flex; align-items: center; justify-content: center;
+  }
+  .mini-cell:hover { border-color: var(--ink); color: var(--ink); }
+  .mini-cell.cur { border-color: var(--accent); background: var(--accent); color: #08090b; font-weight: 700; }
+  .mini-cell.par { border-color: var(--accent); color: var(--accent); }
+  .mini-cell.empty { opacity: .28; cursor: default; }
+
+  /* Definition list for technical record */
+  dl.kv {
+    display: grid; grid-template-columns: auto 1fr; gap: 5px 12px;
+    margin: 0; font-size: 12px;
+  }
+  dl.kv dt { color: var(--dim); }
+  dl.kv dd { margin: 0; color: var(--ink); word-break: break-word; }
+  .hash-btn {
+    padding: 1px 6px; min-height: 20px; font-size: 11px; color: var(--dim);
+    border-color: var(--rule);
+  }
+
+  /* Overview */
+  .ov-stats {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 14px;
+    margin: 12px 0 14px;
+  }
+  .ov-num { font-size: 18px; color: var(--ink); font-weight: 600; display: block; }
+  .ov-lbl { font-size: 11px; color: var(--dim); }
+
+  /* All 49 index tab */
+  .idx-controls { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+  .idx-search {
+    width: 100%; background: var(--surface); color: var(--ink);
+    border: 1px solid var(--rule); padding: 6px 9px; font: 12.5px/1.4 var(--sans);
+    outline: none;
+  }
+  .idx-search:focus { border-color: var(--accent); }
+  .idx-filters { display: flex; gap: 4px; flex-wrap: wrap; }
+  .idx-filters button { font-size: 11px; min-height: 22px; padding: 1px 8px; }
+  .idx-list { display: flex; flex-direction: column; gap: 2px; }
+  .idx-row {
+    display: grid; grid-template-columns: 32px 1fr; gap: 2px 8px;
+    text-align: left; width: 100%; padding: 7px 8px;
+    border: 1px solid transparent; border-bottom-color: var(--rule);
+    background: transparent; color: var(--ink); min-height: 0;
+  }
+  .idx-row:hover { background: var(--surface); border-color: var(--rule-strong); color: var(--ink); }
+  .idx-row.cur { border-color: var(--accent); background: var(--accent-dim); color: var(--ink); }
+  .idx-ord { color: var(--dim); font-size: 11px; grid-row: span 2; align-self: center; }
+  .idx-row.cur .idx-ord { color: var(--accent); }
+  .idx-title { font: 600 13px/1.3 var(--sans); color: var(--ink); }
+  .idx-sub { font-size: 11px; color: var(--dim); }
+
+  @media (max-width: 1120px) {
+    body.side-open #tools { top: 90px; }
+  }
+  @media (max-width: 980px) {
+    :root { --side-w: 340px; }
+  }
+  @media (max-width: 759px) {
+    :root { --side-w: min(368px, 92vw); }
+    body.side-open #head { max-width: calc(100vw - 24px); }
+    body.side-open #tools { right: 12px; }
+    body.side-open #status { max-width: calc(100vw - 24px); }
+    body.side-open #focus { max-width: calc(100vw - 24px); }
+  }
+  @media (max-width: 720px) {
+    #tools { top: auto; bottom: 12px; right: 12px; }
+    #status { display: none; }
+    #focus { bottom: 58px; }
+    #focusText { white-space: normal; text-align: center; }
+    #hints { display: none; }
+  }
+</style>
 </head>
 <body>
-<canvas id="ascii" aria-hidden="true"></canvas>
-<canvas id="glow" aria-hidden="true"></canvas>
-<div id="shade" aria-hidden="true"></div>
-<div id="flash" aria-hidden="true"></div>
-<div id="rail" aria-hidden="true"></div>
+<canvas id="world" tabindex="0" role="img" aria-label="Michael's 7x7 Soul Tapestry ASCII grid."></canvas>
 
-<!-- Draw on the painting by clicking it. Clicking the eyes brings them back. -->
-<button type="button" class="art" id="art-left"></button>
-<button type="button" class="art" id="art-right"></button>
-
-<div id="ink-tools" hidden>
-  <button type="button" id="ink-send">Show Karyon</button>
-  <button type="button" id="ink-clear">Clear</button>
+<div class="hud" id="head">
+  <b>Soareverix</b><a href="https://github.com/Michael-Andrzejewski" target="_blank" rel="noopener">[GitHub]</a><a href="https://www.lesswrong.com/users/michael-soareverix" target="_blank" rel="noopener">[LessWrong]</a><a href="https://x.com/Soareverix" target="_blank" rel="noopener">[X]</a><a href="https://michael-andrzejewski.github.io/" target="_blank" rel="noopener">[Notes]</a><br>
+  <span id="tally">loading</span>
 </div>
 
-<header id="top">
-  <span class="mark">Soareverix</span>
-  <span id="caption" aria-live="polite"></span>
-</header>
-
-<main id="stage">
-  <h1 class="sr-only">Karyon, an agent attempting CEV for Michael Andrzejewski</h1>
-  <section id="log" aria-live="polite" aria-label="Conversation with Karyon"></section>
-</main>
-
-<div id="dock">
-  <div id="chips" role="group" aria-label="Suggested questions">
-    <button type="button">What is Diversified Utopia?</button>
-    <button type="button">What is Michael working on?</button>
-    <button type="button">What's his philosophy?</button>
-    <button type="button">Tell me about Staravorix</button>
-  </div>
-  <form id="ask" autocomplete="off">
-    <label class="sr-only" for="q">Ask Karyon about Michael</label>
-    <textarea id="q" rows="1" maxlength="1500" placeholder="Ask about Michael…" enterkeyhint="send"></textarea>
-    <button id="send" type="submit" aria-label="Send">
-      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12h12M12 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg>
-    </button>
-  </form>
-  <p id="note" aria-live="polite"></p>
-  <footer>
-    <span>Conversations are recorded.</span>
-    <a href="https://github.com/Michael-Andrzejewski" rel="me">GitHub</a>
-    <button type="button" id="read-open">Read without chatting</button>
-  </footer>
+<div class="hud" id="tools">
+  <button id="btnFit" title="Show the whole world (f)">fit</button>
+  <button id="btnSeam" title="Join squares with no gap (g)" aria-pressed="false">seams</button>
+  <button id="btnPause" title="Pause all animation (space)" aria-pressed="false">pause</button>
+  <button id="btnSide" title="Toggle frame details sidebar (i)" aria-pressed="true">info</button>
 </div>
 
-<article id="static" tabindex="-1" hidden>
-  <button type="button" id="read-close">Back to the conversation</button>
-  <div id="closed-note" hidden>
-    <p id="closed-text"></p>
-    <blockquote id="closed-parting" hidden></blockquote>
+<div class="hud" id="status">
+  <span id="hover"></span><span id="hints">drag: move / wheel: zoom / click: focus / n p: tour / i: info</span>
+</div>
+
+<div class="hud" id="focus" aria-live="polite">
+  <span id="focusText"></span>
+  <span class="group">
+    <button id="btnPrev" title="Previous frame (left arrow)" aria-label="Previous frame">&lt;</button>
+    <button id="btnPlay" title="Play or pause (space)">pause</button>
+    <button id="btnNext" title="Next frame (right arrow)" aria-label="Next frame">&gt;</button>
+    <button id="btnCopy" title="Copy this frame as text">copy</button>
+    <button id="btnClose" title="Leave this square (esc)">close</button>
+  </span>
+</div>
+
+<aside id="sidebar" aria-label="Frame details sidebar">
+  <div class="side-bar">
+    <div class="side-tabs" role="tablist">
+      <button id="tabDetails" role="tab" aria-selected="true" class="active">Frame</button>
+      <button id="tabIndex" role="tab" aria-selected="false">All 49</button>
+    </div>
+    <button class="side-close" id="btnSideClose" title="Close sidebar (i)" aria-label="Close sidebar">&times;</button>
   </div>
+  <div class="side-body" id="paneDetails" role="tabpanel"></div>
+  <div class="side-body" id="paneIndex" role="tabpanel" hidden>
+    <div class="idx-controls">
+      <input type="search" id="idxSearch" class="idx-search" placeholder="Filter by title, builder, or text..." aria-label="Filter squares">
+      <div class="idx-filters" id="idxFilters">
+        <button data-m="all" class="active">all</button>
+        <button data-m="animated">animated</button>
+        <button data-m="paged">paged</button>
+        <button data-m="static">static</button>
+      </div>
+      <div class="idx-filters" id="idxZones"></div>
+    </div>
+    <div class="idx-list" id="idxList"></div>
+  </div>
+</aside>
 
-  <header>
-    <h2>Michael Andrzejewski</h2>
-    <p class="lede">AI safety researcher, game modder, worldbuilder, and maker of ASCII animations. Online he goes by Soareverix. "All of life is practice."</p>
-    <p class="links"><a href="https://github.com/Michael-Andrzejewski" rel="me">GitHub</a></p>
-  </header>
+<script>
+(() => {
+  "use strict";
+  const WORLD_NAME = "Soareverix";
+  const DATA = "tapestry-data/";
+  const INDEX_SRC = "tapestry-data/index.js?v=cac7acc370";
+  const FONT = 'Consolas, "Cascadia Mono", Menlo, "DejaVu Sans Mono", monospace';
+  const FONT_SCALE = 1.08;
+  const BG = "#08090b", CELL_BG = "#12141a", INK = "#ece6d9", MARK = "#2c3036";
+  const DIM = "#7f858f", ACCENT = "#f0b35a";
+  const CACHE_LIMIT = 384 * 1024 * 1024;
+  const MIN_SCALE = 0.03, MAX_SCALE = 96;
+  const POLL_MS = 3000;
+  const SIDE_WIDTH = 368;
+  const DIRS = [
+    { dx: 0, dy: -1, tag: "North" },
+    { dx: 1, dy: 0, tag: "East" },
+    { dx: 0, dy: 1, tag: "South" },
+    { dx: -1, dy: 0, tag: "West" },
+  ];
 
-  <section>
-    <h3>AI alignment research</h3>
-    <p>"When an agent's context gets summarized, do your preferences survive? I build evals that answer small questions like that exactly, because labs steer by what gets measured."</p>
-    <p>He is a Lab Fellow at Apart Research. His benchmark <a href="https://github.com/Michael-Andrzejewski/PrefDecay-eval">PrefDecay-Eval</a> makes a preference into a tool parameter, so adherence is an exact check with no LLM judge. Before compaction, adherence is about 95%. It drops to about 80% after one summary and about 72% by the sixth. The compaction prompt matters as much as the model, and routing compaction to a stronger model took Haiku's worst cell from 23% to 92%.</p>
-    <p>He also made BalatroBench, a long-horizon game benchmark for LLM agents, and a Minecraft god-agent with a safety layer, which won an Apart Research hackathon.</p>
-  </section>
+  const canvas = document.getElementById("world");
+  const ctx = canvas.getContext("2d", { alpha: false });
+  const $ = (id) => document.getElementById(id);
 
-  <section>
-    <h3>Diversified Utopia</h3>
-    <p>His vision for a good future. "There is no global optima. There are only countless local optima that we can move around between."</p>
-    <p>Every kind of utopia exists, and any agent can move between them or found a new one. An aligned superintelligence maintains the system more like a force of nature than a ruler: it enforces each utopia's rules, keeps utopias from absorbing each other, and prevents superweapons. A planet relives the 1700s. A habitat holds deer in a wildlife preserve. Dyson swarms hold digital minds dreaming worlds humans can't comprehend. Some worlds reject AI entirely.</p>
-    <p>The principles are Agency, Beauty, Normality, Narrative, Diversity, Expansion, and voluntary Recycling. He wrote it up on LessWrong as "My Specific Singularity Timeline to Utopia."</p>
-  </section>
+  let SIZE = 64;
+  let dpr = 1, W = 0, H = 0, gap = 1;
+  const cam = { x: 0, y: 0, s: 4 };
+  let fly = null, touched = false, dirty = true;
 
-  <section>
-    <h3>Philosophy</h3>
-    <p>"All things have an end. A thrown stone cannot change its path; a stalled plane can wake its engine and choose another. Convergence is the practice of finding the ends worth reaching, and steering toward them."</p>
-    <ol class="steps">
-      <li><b>The Star.</b> Know what you want.</li>
-      <li><b>The Constellation.</b> Map the cause and effect.</li>
-      <li><b>The Hierarchy.</b> Compress it into principles.</li>
-      <li><b>The Way.</b> Draw a plan.</li>
-      <li><b>The Step.</b> Act.</li>
-      <li><b>The Eye.</b> Look back and refine.</li>
-      <li><b>The Cycle.</b> Begin again, a little closer.</li>
-    </ol>
-    <p>The Code is his personal operating philosophy. It holds three meanings of life: Identity, Experience, and Impact. "Learn to see even the mundane as heartbreakingly beautiful. Love what you have been given."</p>
-  </section>
+  let world = { size: 64, cells: [], claims: [], open: [], bounds: null };
+  const byKey = new Map(), claimByKey = new Map(), openByKey = new Map();
+  const cellData = new Map(), loading = new Set(), frameStatsCache = new Map();
 
-  <section>
-    <h3>Staravorix</h3>
-    <p>The realm of light and shadow: a universe he has been writing for over a decade. It sits between the limited world we live in, where struggle gives life meaning, and a future of infinite possibility. Everyone in it has a chance at greatness, however that may look.</p>
-    <ul class="made">
-      <li><span>Aura</span>The life energy in every living being. It feels a lot like music. Aura is identity.</li>
-      <li><span>Materia</span>Magical materials, crafted into weapons, armor, and technology. Materia is permanence and potential.</li>
-      <li><span>Erengin</span>The fundamental language of reality: thought, spoken spells, and written Runes. Erengin is knowledge.</li>
-      <li><span>Psychia</span>The magic of belief, and a disputed fourth type. Psychia is belief.</li>
-    </ul>
-  </section>
+  let paused = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let clock = 0, lastTime = 0;
+  const manual = new Map(), shown = new Map();
+  let focused = null, camBeforeFocus = null, hoverKey = null, previewKey = null;
 
-  <section>
-    <h3>Vintage Story mods</h3>
-    <p>"Some worlds reward patience. I build mods for one of them: slow systems that make a long life feel earned." Over 50,000 downloads. Spreading Devastation, Temporal Storms Require a Fight, Seraph Leveling, Underwater Horrors, and Nadiya Village Assistance come together in the Rustfall modpack.</p>
-  </section>
+  let sideOpen = window.innerWidth >= 760;
+  let activeTab = "details";
+  let idxFilterMedium = "all", idxFilterZone = "all", idxQuery = "";
+  let renderedSideSig = "", lastSideFrameSig = "", lastFocusBarSig = "", lastHoverText = null;
+  let scrubbing = false;
 
-  <section>
-    <h3>Things he has made</h3>
-    <ul class="made">
-      <li><span>Age 5</span>A story told out loud every night for his little brother.</li>
-      <li><span>2019</span>City Breaker, his first published VR game.</li>
-      <li><span>2019&ndash;23</span>CommunityVR, bringing VR to nursing-home residents.</li>
-      <li><span>2020</span>Hanger VR, and a hand-tracking handbook at Leap Motion.</li>
-      <li><span>2021</span>FitFight, where push-ups become stats.</li>
-      <li><span>2022</span>Dreaming in a Warped World, an early AI-art webcomic.</li>
-      <li><span>2023</span>fast-email.ai. Graduated from Grinnell.</li>
-      <li><span>2024</span>The Minecraft god-agent. RimWorld Infinite Implants.</li>
-      <li><span>2025</span>Civilization Sim and Life Leveling.</li>
-      <li><span>2026</span>Vintage Story mods, PrefDecay-Eval, BalatroBench, and Era of Intelligence.</li>
-    </ul>
-  </section>
-</article>
+  const keyOf = (x, y) => x + "," + y;
+  const pitch = () => SIZE + gap;
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  const safe = (text) => String(text == null ? "" : text).replace(/[&<>"]/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[m]));
 
+  function sideOffset() {
+    if (!sideOpen || W < 760) return 0;
+    const sw = $("sidebar") ? $("sidebar").offsetWidth : SIDE_WIDTH;
+    return sw || SIDE_WIDTH;
+  }
+  function viewW() { return Math.max(240, W - sideOffset()); }
+  function viewCX() { return viewW() / 2; }
+  function getLods() {
+    if (SIZE <= 64) return [2, 3, 4, 6, 8, 12, 16, 24, 32];
+    if (SIZE <= 128) return [1, 2, 3, 4, 6, 8, 12, 16];
+    return [1, 2, 3, 4, 6, 8];
+  }
 
-<script src="assets/ascii.js?v=696ec4e945"></script>
-<script src="assets/app.js?v=7176c56a64"></script>
+  const cache = new Map();
+  let cacheBytes = 0;
+
+  function makeBitmap(data, f, lod) {
+    const c = document.createElement("canvas");
+    c.width = c.height = SIZE * lod;
+    const g = c.getContext("2d");
+    const lods = getLods();
+    const baseLod = Math.min(8, lods[lods.length - 1]);
+    if (lod < baseLod) {
+      g.fillStyle = CELL_BG; g.fillRect(0, 0, c.width, c.height);
+      g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
+      g.drawImage(getBitmap(data, f, baseLod), 0, 0, c.width, c.height);
+      return c;
+    }
+    g.fillStyle = CELL_BG; g.fillRect(0, 0, c.width, c.height);
+    g.fillStyle = INK; g.font = (lod * FONT_SCALE) + "px " + FONT;
+    g.textAlign = "center"; g.textBaseline = "middle";
+    const rows = data.frames[f] || [];
+    for (let r = 0; r < rows.length; r++) {
+      const row = rows[r];
+      for (let col = 0; col < row.length; col++) {
+        const ch = row[col];
+        if (ch !== " ") g.fillText(ch, (col + 0.5) * lod, (r + 0.5) * lod);
+      }
+    }
+    return c;
+  }
+
+  function getBitmap(data, f, lod) {
+    const key = data.key + "|" + f + "|" + lod;
+    const hit = cache.get(key);
+    if (hit) { cache.delete(key); cache.set(key, hit); return hit; }
+    const bmp = makeBitmap(data, f, lod);
+    cache.set(key, bmp); cacheBytes += bmp.width * bmp.height * 4;
+    for (const [oldKey, old] of cache) {
+      if (cacheBytes <= CACHE_LIMIT || oldKey === key) break;
+      cache.delete(oldKey); cacheBytes -= old.width * old.height * 4;
+    }
+    return bmp;
+  }
+
+  function loadScript(src, done) {
+    const el = document.createElement("script");
+    el.src = src; el.onload = el.onerror = () => { el.remove(); if (done) done(); };
+    document.head.appendChild(el);
+  }
+
+  function decodeRowRle(s) {
+    return s.indexOf("\t") >= 0 ? s.replace(/\t(\d+);/g, (_, n) => " ".repeat(Number(n))) : s;
+  }
+
+  window.__utopiaCell = (o) => {
+    const key = keyOf(o.x, o.y);
+    let frames;
+    if (o.v === 2 && Array.isArray(o.base)) {
+      const f0 = o.base.map(decodeRowRle);
+      frames = [f0];
+      let prev = f0;
+      const deltas = o.deltas || [];
+      for (let i = 0; i < deltas.length; i++) {
+        const diff = deltas[i];
+        const next = prev.slice();
+        for (let j = 0; j < diff.length; j++) next[diff[j][0]] = decodeRowRle(diff[j][1]);
+        frames.push(next);
+        prev = next;
+      }
+    } else {
+      frames = (o.frames || []).map((text) => text.split("\n"));
+    }
+    cellData.set(key, { key, frames });
+    loading.delete(key); dirty = true;
+    const active = activeSidebarCell();
+    if (active && keyOf(active.x, active.y) === key) updateSidebarFrame(active);
+  };
+
+  function ensureLoaded(c) {
+    const key = keyOf(c.x, c.y);
+    if (cellData.has(key) || loading.has(key)) return;
+    loading.add(key);
+    loadScript(DATA + "cell_" + c.x + "_" + c.y + ".js?v=" + c.v);
+  }
+
+  window.__utopiaIndex = (data) => {
+    const sig = JSON.stringify([data.size, data.cells.length, data.compass, data.cells.map((c) => c.v + (c.title || "") + (c.zone || "") + (c.summary || "").length), data.claims, data.open]);
+    const prevSig = window.__utopiaIndexSig || "";
+    if (data.size && data.size !== SIZE) {
+      SIZE = data.size; cache.clear(); cacheBytes = 0; frameStatsCache.clear();
+    }
+    world = data;
+    byKey.clear(); claimByKey.clear(); openByKey.clear();
+    for (const c of data.cells) byKey.set(keyOf(c.x, c.y), c);
+    for (const c of data.claims) claimByKey.set(keyOf(c.x, c.y), c);
+    for (const c of data.open) openByKey.set(keyOf(c.x, c.y), c);
+    if (focused) focused = byKey.get(keyOf(focused.x, focused.y)) || null;
+    if (sig !== prevSig) {
+      window.__utopiaIndexSig = sig;
+      dirty = true; updateTally();
+      $("tabIndex").textContent = "All " + data.cells.length;
+      if (!touched) { const t = fitTarget(); cam.x = t.x; cam.y = t.y; cam.s = t.s; }
+      renderedSideSig = ""; lastSideFrameSig = "";
+      renderZoneFilters();
+      renderSidebar(true);
+      renderIndexList();
+    }
+  };
+
+  function poll() { loadScript(INDEX_SRC); }
+  function updateTally() {
+    $("tally").textContent = "Michael Andrzejewski · " + world.cells.length + " squares · " + SIZE + "x" + SIZE + " ASCII";
+  }
+
+  function applyLayoutClasses() {
+    document.body.classList.toggle("side-open", sideOpen);
+    $("btnSide").setAttribute("aria-pressed", String(sideOpen));
+    $("sidebar").inert = !sideOpen;
+    $("sidebar").setAttribute("aria-hidden", String(!sideOpen));
+    document.documentElement.style.setProperty("--view-cx", viewCX() + "px");
+  }
+
+  function resize() {
+    dpr = window.devicePixelRatio || 1; W = window.innerWidth; H = window.innerHeight;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); dirty = true;
+    applyLayoutClasses();
+    if (!touched) { const t = fitTarget(); cam.x = t.x; cam.y = t.y; cam.s = t.s; }
+    else if (focused) { fly = focusTarget(focused); }
+  }
+
+  function fitTarget() {
+    const spots = [...world.cells, ...world.claims, ...world.open];
+    const b = world.bounds;
+    if (b) spots.push({ x: b.min_x, y: b.min_y }, { x: b.max_x, y: b.max_y });
+    if (!spots.length) spots.push({ x: 0, y: 0 });
+    const xs = spots.map((s) => s.x), ys = spots.map((s) => s.y);
+    const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+    const p = pitch(), wide = (maxX - minX + 1) * p - gap, tall = (maxY - minY + 1) * p - gap;
+    const vw = viewW(), hasCompass = !!(world.compass && world.compass.north);
+    const padX = vw < 720 ? 32 : (hasCompass ? 96 : 64);
+    const topPad = vw < 720 ? 74 : (hasCompass ? 104 : 64);
+    const botPad = vw < 720 ? 52 : (hasCompass ? 72 : 64);
+    const s = clamp(Math.min((vw - padX * 2) / wide, (H - topPad - botPad) / tall), MIN_SCALE, MAX_SCALE);
+    return { x: minX * p + wide / 2, y: minY * p + tall / 2 - (topPad - botPad) / 2 / s, s };
+  }
+
+  function focusTarget(c) {
+    const p = pitch(), top = 68, bottom = W < 720 ? 132 : 60, vw = viewW();
+    const s = clamp(Math.min(vw - 32, H - top - bottom) / SIZE, MIN_SCALE, MAX_SCALE);
+    return { x: c.x * p + SIZE / 2, y: c.y * p + SIZE / 2 + (bottom - top) / 2 / s, s };
+  }
+
+  function zoomAt(sx, sy, factor) {
+    const cx = viewCX(), s = clamp(cam.s * factor, MIN_SCALE, MAX_SCALE);
+    const tx = (sx - cx) / cam.s + cam.x, ty = (sy - H / 2) / cam.s + cam.y;
+    cam.s = s; cam.x = tx - (sx - cx) / s; cam.y = ty - (sy - H / 2) / s;
+    fly = null; touched = true; dirty = true;
+  }
+
+  function stepFly(dt) {
+    if (!fly) return;
+    const k = 1 - Math.exp(-dt * 9);
+    cam.x += (fly.x - cam.x) * k; cam.y += (fly.y - cam.y) * k; cam.s *= Math.pow(fly.s / cam.s, k); dirty = true;
+    if (Math.abs(fly.x - cam.x) * cam.s < 0.3 && Math.abs(fly.y - cam.y) * cam.s < 0.3 && Math.abs(fly.s / cam.s - 1) < 0.002) {
+      cam.x = fly.x; cam.y = fly.y; cam.s = fly.s; fly = null;
+    }
+  }
+
+  function moveCamera(target) {
+    touched = true;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { cam.x = target.x; cam.y = target.y; cam.s = target.s; fly = null; dirty = true; }
+    else fly = target;
+  }
+
+  function frameIndex(c) {
+    if (c.frames <= 1) return 0;
+    const key = keyOf(c.x, c.y);
+    if (manual.has(key)) return manual.get(key);
+    if (c.fps <= 0) return 0;
+    return Math.floor(clock * c.fps) % c.frames;
+  }
+
+  function isVisible(x, y) {
+    const p = pitch(), cx = viewCX(), vw = viewW();
+    const left = (x * p - cam.x) * cam.s + cx, top = (y * p - cam.y) * cam.s + H / 2, size = SIZE * cam.s;
+    return left < vw && top < H && left + size > 0 && top + size > 0;
+  }
+
+  function inkColor(share) {
+    const t = clamp(Math.sqrt(share) * 0.9, 0.05, 0.95), mix = (a, b) => Math.round(a + (b - a) * t);
+    return "rgb(" + mix(18, 236) + "," + mix(20, 230) + "," + mix(26, 217) + ")";
+  }
+
+  function drawDirect(data, f, sx, sy, s) {
+    const vw = viewW();
+    ctx.fillStyle = CELL_BG; ctx.fillRect(sx, sy, SIZE * s, SIZE * s);
+    ctx.fillStyle = INK; ctx.font = (s * FONT_SCALE) + "px " + FONT; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    const r0 = Math.max(0, Math.floor(-sy / s)), r1 = Math.min(SIZE - 1, Math.floor((H - sy) / s));
+    const c0 = Math.max(0, Math.floor(-sx / s)), c1 = Math.min(SIZE - 1, Math.floor((vw - sx) / s));
+    const rows = data.frames[f] || [];
+    for (let r = r0; r <= r1; r++) {
+      const row = rows[r]; if (!row) continue;
+      for (let col = c0; col <= c1; col++) {
+        const ch = row[col];
+        if (ch && ch !== " ") ctx.fillText(ch, sx + (col + 0.5) * s, sy + (r + 0.5) * s);
+      }
+    }
+  }
+
+  function drawCell(c) {
+    const p = pitch(), cx = viewCX();
+    const sx = (c.x * p - cam.x) * cam.s + cx, sy = (c.y * p - cam.y) * cam.s + H / 2, size = SIZE * cam.s, need = cam.s * dpr;
+    if (need < 0.5) { ctx.fillStyle = inkColor(c.ink); ctx.fillRect(sx, sy, size, size); return; }
+    const key = keyOf(c.x, c.y), data = cellData.get(key);
+    if (!data) { ensureLoaded(c); ctx.fillStyle = CELL_BG; ctx.fillRect(sx, sy, size, size); return; }
+    const f = frameIndex(c); shown.set(key, f);
+    const lods = getLods();
+    if (need > lods[lods.length - 1]) { drawDirect(data, f, sx, sy, cam.s); return; }
+    const lod = lods.find((l) => l >= need);
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(getBitmap(data, f, lod), sx, sy, size, size);
+  }
+
+  function emptyCell(x, y, stroke, lines, dash) {
+    const p = pitch(), cx = viewCX();
+    const sx = (x * p - cam.x) * cam.s + cx, sy = (y * p - cam.y) * cam.s + H / 2, size = SIZE * cam.s;
+    ctx.save(); ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.setLineDash(dash);
+    ctx.strokeRect(sx + 0.5, sy + 0.5, size - 1, size - 1); ctx.setLineDash([]);
+    if (size >= 70) {
+      const fontSize = clamp(size / 22, 10, 22);
+      ctx.font = fontSize + "px " + FONT; ctx.fillStyle = stroke; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      lines.forEach((line, i) => ctx.fillText(line, sx + size / 2, sy + size / 2 + (i - (lines.length - 1) / 2) * fontSize * 1.5, size - 8));
+    }
+    ctx.restore();
+  }
+
+  function drawMarks() {
+    const p = pitch(), cellPx = p * cam.s; if (cellPx < 18) return;
+    const cx = viewCX(), vw = viewW();
+    const x0 = Math.floor((cam.x - cx / cam.s) / p), x1 = Math.ceil((cam.x + (vw - cx) / cam.s) / p);
+    const y0 = Math.floor((cam.y - H / 2 / cam.s) / p), y1 = Math.ceil((cam.y + H / 2 / cam.s) / p);
+    ctx.fillStyle = MARK; const arm = clamp(cellPx / 26, 2, 7);
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      const sx = (x * p - gap / 2 - cam.x) * cam.s + cx, sy = (y * p - gap / 2 - cam.y) * cam.s + H / 2;
+      ctx.fillRect(sx - arm, sy - 0.5, arm * 2, 1); ctx.fillRect(sx - 0.5, sy - arm, 1, arm * 2);
+    }
+  }
+
+  function outline(x, y, color) {
+    const p = pitch(), cx = viewCX();
+    const sx = (x * p - cam.x) * cam.s + cx, sy = (y * p - cam.y) * cam.s + H / 2, size = SIZE * cam.s;
+    ctx.strokeStyle = color; ctx.lineWidth = 1; ctx.strokeRect(sx - 0.5, sy - 0.5, size + 1, size + 1);
+  }
+
+  function drawCompass() {
+    const comp = world.compass, b = world.bounds;
+    if (!comp || !b) return;
+    const p = pitch(), cx = viewCX();
+    const x0 = (b.min_x * p - cam.x) * cam.s + cx;
+    const x1 = (b.max_x * p + SIZE - cam.x) * cam.s + cx;
+    const y0 = (b.min_y * p - cam.y) * cam.s + H / 2;
+    const y1 = (b.max_y * p + SIZE - cam.y) * cam.s + H / 2;
+    const gridW = x1 - x0;
+    if (gridW < 180) return;
+    const fs = clamp(Math.round(gridW / 44), 10, 14);
+    const pad = clamp(Math.round(gridW / 32), 14, 24);
+    ctx.save();
+    ctx.font = "600 " + fs + "px " + FONT;
+    ctx.fillStyle = DIM;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    const midX = (x0 + x1) / 2, midY = (y0 + y1) / 2;
+    if (comp.north) ctx.fillText("^  " + comp.north + "  ^", midX, y0 - pad);
+    if (comp.south) ctx.fillText("v  " + comp.south + "  v", midX, y1 + pad);
+    if (comp.west) {
+      ctx.save(); ctx.translate(x0 - pad, midY); ctx.rotate(-Math.PI / 2);
+      ctx.fillText(comp.west, 0, 0); ctx.restore();
+    }
+    if (comp.east) {
+      ctx.save(); ctx.translate(x1 + pad, midY); ctx.rotate(Math.PI / 2);
+      ctx.fillText(comp.east, 0, 0); ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  function draw() {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
+    drawMarks();
+    for (const c of world.open) if (isVisible(c.x, c.y)) emptyCell(c.x, c.y, DIM, ["open", "(" + c.x + ", " + c.y + ")"], [4, 6]);
+    for (const c of world.claims) if (isVisible(c.x, c.y)) emptyCell(c.x, c.y, ACCENT, ["being made by", c.agent], [8, 4]);
+    for (const c of world.cells) if (isVisible(c.x, c.y)) drawCell(c);
+    drawCompass();
+    if (hoverKey && byKey.has(hoverKey)) { const c = byKey.get(hoverKey); if (!focused || focused !== c) outline(c.x, c.y, DIM); }
+    if (focused) outline(focused.x, focused.y, ACCENT);
+  }
+
+  function frameChanged() {
+    for (const c of world.cells) if (c.frames > 1 && isVisible(c.x, c.y) && shown.get(keyOf(c.x, c.y)) !== frameIndex(c)) return true;
+    return false;
+  }
+
+  function loop(time) {
+    const dt = Math.min(0.1, (time - lastTime) / 1000 || 0); lastTime = time;
+    if (!paused) clock += dt;
+    stepFly(dt);
+    if (dirty || frameChanged()) {
+      draw(); dirty = false; updateFocusBar();
+      const active = activeSidebarCell();
+      if (active) updateSidebarFrame(active);
+    }
+    requestAnimationFrame(loop);
+  }
+
+  function motionText(c) { return c.frames <= 1 ? "static" : (c.fps > 0 ? c.fps + " fps" : "pages"); }
+  function mediumOf(c) { return c.medium || (c.frames <= 1 ? "static" : (c.fps > 0 ? "animated" : "paged")); }
+
+  function formatUtc(iso) {
+    if (!iso) return "-";
+    return iso.replace("T", " ").replace("Z", " UTC").slice(0, 20);
+  }
+
+  function formatDuration(a, b) {
+    if (!a || !b) return "";
+    const sec = Math.round((Date.parse(b) - Date.parse(a)) / 1000);
+    if (!Number.isFinite(sec) || sec < 0) return "";
+    if (sec < 60) return sec + "s";
+    const m = Math.floor(sec / 60), s = sec % 60;
+    if (m < 60) return m + "m " + String(s).padStart(2, "0") + "s";
+    const h = Math.floor(m / 60);
+    return h + "h " + String(m % 60).padStart(2, "0") + "m";
+  }
+
+  function computeFrameStats(c, f) {
+    const key = keyOf(c.x, c.y), ck = key + "|" + f;
+    if (frameStatsCache.has(ck)) return frameStatsCache.get(ck);
+    const data = cellData.get(key);
+    if (!data || !data.frames[f]) return null;
+    const rows = data.frames[f];
+    let ink = 0, minR = SIZE, maxR = -1, minC = SIZE, maxC = -1;
+    const glyphs = new Set();
+    for (let r = 0; r < rows.length; r++) {
+      const row = rows[r];
+      for (let col = 0; col < row.length; col++) {
+        const ch = row[col];
+        if (ch !== " ") {
+          ink++; glyphs.add(ch);
+          if (r < minR) minR = r; if (r > maxR) maxR = r;
+          if (col < minC) minC = col; if (col > maxC) maxC = col;
+        }
+      }
+    }
+    const stats = { ink, total: SIZE * SIZE, pct: (ink / (SIZE * SIZE) * 100).toFixed(1), glyphs: glyphs.size, minR, maxR, minC, maxC };
+    frameStatsCache.set(ck, stats);
+    return stats;
+  }
+
+  function resolveFrameNote(c, f) {
+    const notes = c.frame_notes;
+    if (!notes) return null;
+    if (Array.isArray(notes)) return notes[f] || null;
+    if (typeof notes === "object") {
+      if (notes[String(f)]) return notes[String(f)];
+      for (const [k, v] of Object.entries(notes)) {
+        const m = /^(\d+)\s*-\s*(\d+)$/.exec(k);
+        if (m && f >= Number(m[1]) && f <= Number(m[2])) return v;
+      }
+    }
+    return null;
+  }
+
+  function activeSidebarCell() {
+    if (focused) return focused;
+    if (previewKey && byKey.has(previewKey)) return byKey.get(previewKey);
+    return null;
+  }
+
+  function buildMinimapHtml(current) {
+    const b = world.bounds || { min_x: 0, min_y: 0, max_x: 6, max_y: 6 };
+    const cols = b.max_x - b.min_x + 1;
+    const curKey = current ? keyOf(current.x, current.y) : "";
+    const parKey = (current && current.parent) ? keyOf(current.parent[0], current.parent[1]) : "";
+    let html = '<div class="minimap" style="grid-template-columns:repeat(' + cols + ',34px)">';
+    for (let y = b.min_y; y <= b.max_y; y++) {
+      for (let x = b.min_x; x <= b.max_x; x++) {
+        const k = keyOf(x, y), cell = byKey.get(k);
+        if (cell) {
+          const cls = "mini-cell" + (k === curKey ? " cur" : (k === parKey ? " par" : ""));
+          html += '<button class="' + cls + '" data-jump="' + k + '" title="(' + x + ',' + y + ') #' + cell.order + ' ' + safe(cell.title || cell.agent) + '">#' + cell.order + '</button>';
+        } else {
+          html += '<span class="mini-cell empty" aria-hidden="true">.</span>';
+        }
+      }
+    }
+    html += "</div>";
+    return html;
+  }
+
+  function renderOverviewHtml() {
+    const cells = world.cells || [];
+    let anim = 0, paged = 0, stat = 0, totalFrames = 0;
+    for (const c of cells) {
+      totalFrames += c.frames;
+      const m = mediumOf(c);
+      if (m === "animated") anim++; else if (m === "paged") paged++; else stat++;
+    }
+    const center = byKey.get("3,3") || cells[0];
+    const zoneCounts = new Map();
+    for (const c of cells) if (c.zone && c.zone !== "Center") zoneCounts.set(c.zone, (zoneCounts.get(c.zone) || 0) + 1);
+    let compassHtml = "";
+    if (world.compass) {
+      const comp = world.compass;
+      const dirRows = [
+        ["North", comp.north, zoneNameForDir("north")],
+        ["East", comp.east, zoneNameForDir("east")],
+        ["South", comp.south, zoneNameForDir("south")],
+        ["West", comp.west, zoneNameForDir("west")],
+      ].filter((r) => r[1]);
+      if (dirRows.length) {
+        compassHtml =
+          '<div class="sec">' +
+            '<div class="sec-label"><span>Semantic compass</span><span>click to filter</span></div>' +
+            '<div class="link-list">' +
+              dirRows.map(([dir, label, zName]) => {
+                const cnt = zName ? (zoneCounts.get(zName) || 0) : 0;
+                return '<button class="link-btn" data-zone="' + safe(zName || "all") + '">' +
+                  '<span class="link-tag">' + dir + '</span>' +
+                  '<span class="link-name">' + safe(zName || label) + (cnt ? ' (' + cnt + ')' : '') + '</span>' +
+                '</button>';
+              }).join("") +
+            '</div>' +
+          '</div>';
+      }
+    }
+    return (
+      '<div class="sec">' +
+        '<div class="meta-top"><span class="coord">' + safe(WORLD_NAME) + '</span><span>' + SIZE + 'x' + SIZE + ' ASCII</span></div>' +
+        '<h2 class="cell-title">Michael Andrzejewski</h2>' +
+        '<p class="prose" style="margin-top:4px">Worlds, games, AI alignment research, and Staravorix in 49 ASCII squares.</p>' +
+        '<div class="ov-stats">' +
+          '<div><span class="ov-num">' + cells.length + '</span><span class="ov-lbl">sealed squares</span></div>' +
+          '<div><span class="ov-num">' + totalFrames.toLocaleString() + '</span><span class="ov-lbl">verified frames</span></div>' +
+          '<div><span class="ov-num">' + anim + ' / ' + paged + ' / ' + stat + '</span><span class="ov-lbl">anim / paged / static</span></div>' +
+          '<div><span class="ov-num">' + SIZE + ' &times; ' + SIZE + '</span><span class="ov-lbl">chars per frame</span></div>' +
+        '</div>' +
+        (center ? '<div class="ctrl-row"><button id="btnStartCenter">Focus #' + center.order + ' (' + center.x + ', ' + center.y + ')</button><button id="btnOpenIndex">Browse all ' + cells.length + '</button></div>' : '') +
+      '</div>' +
+      compassHtml +
+      '<div class="sec">' +
+        '<div class="sec-label"><span>Grid map</span><span>click any square</span></div>' +
+        buildMinimapHtml(null) +
+      '</div>'
+    );
+  }
+
+  function zoneNameForDir(dir) {
+    const coord = { north: "3,2", east: "4,3", south: "3,4", west: "2,3" }[dir];
+    const c = byKey.get(coord);
+    return (c && c.zone) ? c.zone : "";
+  }
+
+  function renderCellHtml(c, isHover) {
+    const key = keyOf(c.x, c.y);
+    const med = mediumOf(c);
+    const par = c.parent ? byKey.get(keyOf(c.parent[0], c.parent[1])) : null;
+    const children = world.cells
+      .filter((other) => other.parent && other.parent[0] === c.x && other.parent[1] === c.y)
+      .sort((a, b) => a.order - b.order);
+
+    let descHtml = "";
+    if (c.description && c.summary && c.description.trim() !== c.summary.trim()) {
+      descHtml += '<p class="prose-lead">' + safe(c.summary) + "</p>";
+      for (const para of c.description.split(/\n\s*\n/)) {
+        if (para.trim()) descHtml += "<p>" + safe(para.trim()).replace(/\n/g, "<br>") + "</p>";
+      }
+    } else if (c.description) {
+      for (const para of c.description.split(/\n\s*\n/)) {
+        if (para.trim()) descHtml += "<p>" + safe(para.trim()).replace(/\n/g, "<br>") + "</p>";
+      }
+    } else if (c.summary) {
+      descHtml += "<p>" + safe(c.summary) + "</p>";
+    } else {
+      descHtml += '<p class="link-empty">No description recorded.</p>';
+    }
+
+    let sourcesHtml = "";
+    if (Array.isArray(c.sources) && c.sources.length) {
+      sourcesHtml = '<ul class="sources">' + c.sources.map((s) => "<li>" + safe(s) + "</li>").join("") + "</ul>";
+    }
+
+    let frameCtrlHtml = "";
+    if (c.frames > 1 && c.fps > 0) {
+      frameCtrlHtml =
+        '<input type="range" id="sideScrub" class="scrubber" min="0" max="' + (c.frames - 1) + '" value="' + frameIndex(c) + '" aria-label="Scrub animation frame">' +
+        '<div class="ctrl-row">' +
+          '<button id="sidePrev" title="Previous frame">&lt;</button>' +
+          '<button id="sidePlay">pause</button>' +
+          '<button id="sideNext" title="Next frame">&gt;</button>' +
+          '<button id="sideCopy">copy ASCII</button>' +
+        '</div>';
+    } else if (c.frames > 1 && c.fps === 0) {
+      let pages = '<div class="page-strip" id="sidePages">';
+      for (let i = 0; i < c.frames; i++) pages += '<button data-page="' + i + '">' + (i + 1) + "</button>";
+      pages += "</div>";
+      frameCtrlHtml = pages +
+        '<div class="ctrl-row">' +
+          '<button id="sidePrev">&lt; prev page</button>' +
+          '<button id="sideNext">next page &gt;</button>' +
+          '<button id="sideCopy">copy ASCII</button>' +
+        '</div>';
+    } else {
+      frameCtrlHtml = '<div class="ctrl-row"><button id="sideCopy">copy ASCII</button></div>';
+    }
+
+    let neighborsHtml = "";
+    for (const d of DIRS) {
+      const nb = byKey.get(keyOf(c.x + d.dx, c.y + d.dy));
+      if (!nb) continue;
+      neighborsHtml +=
+        '<button class="link-btn" data-jump="' + keyOf(nb.x, nb.y) + '">' +
+          '<span class="link-tag">' + d.tag + '</span>' +
+          '<span class="link-name">(' + nb.x + ',' + nb.y + ') ' + safe(nb.title || nb.agent) + '</span>' +
+        '</button>';
+    }
+
+    let lineageHtml = "";
+    if (par) {
+      lineageHtml +=
+        '<button class="link-btn" data-jump="' + keyOf(par.x, par.y) + '">' +
+          '<span class="link-tag">Parent</span>' +
+          '<span class="link-name">#' + par.order + ' (' + par.x + ',' + par.y + ') ' + safe(par.title || par.agent) + '</span>' +
+        '</button>';
+    } else {
+      lineageHtml += '<div class="link-empty">Origin centerpiece (no parent)</div>';
+    }
+    for (const ch of children) {
+      lineageHtml +=
+        '<button class="link-btn" data-jump="' + keyOf(ch.x, ch.y) + '">' +
+          '<span class="link-tag">Child</span>' +
+          '<span class="link-name">#' + ch.order + ' (' + ch.x + ',' + ch.y + ') ' + safe(ch.title || ch.agent) + '</span>' +
+        '</button>';
+    }
+
+    const dur = formatDuration(c.claimed_at, c.published_at);
+    const formatLong = c.frames <= 1
+      ? "1 frame (static)"
+      : (c.fps > 0 ? c.frames + " frames @ " + c.fps + " fps (" + (c.frames / c.fps).toFixed(1) + "s)" : c.frames + " pages");
+    const shaFull = c.sha256 || c.v || "";
+    const studioText = (Array.isArray(c.studio) && c.studio.length) ? c.studio.join(", ") : "";
+
+    return (
+      '<div class="sec">' +
+        '<div class="meta-top">' +
+          '<span><span class="coord">#' + c.order + ' (' + c.x + ', ' + c.y + ')</span> · ' + safe(med) + (isHover ? ' · hover' : '') + '</span>' +
+          '<span class="nav-step">' +
+            '<button id="sideTourPrev" title="Previous square (p)">&lt;</button>' +
+            '<button id="sideTourNext" title="Next square (n)">&gt;</button>' +
+          '</span>' +
+        '</div>' +
+        '<h2 class="cell-title">' + safe(c.title || c.agent) + '</h2>' +
+        '<p class="cell-by">' + safe(c.agent) + (c.zone ? ' · ' + safe(c.zone) : '') + ' · ' + safe(c.model) + '</p>' +
+      '</div>' +
+
+      '<div class="sec">' +
+        '<div class="prose">' + descHtml + '</div>' +
+        '<div class="frame-note" id="sideFrameNote" hidden></div>' +
+        sourcesHtml +
+      '</div>' +
+
+      '<div class="sec">' +
+        '<div class="frame-head"><strong id="sideFrameLabel">Frame</strong><span id="sideFrameSub"></span></div>' +
+        frameCtrlHtml +
+        '<div class="stats-grid">' +
+          '<div><span class="stat-k">Grid</span><span class="stat-v" id="sideStatGrid">' + SIZE + ' &times; ' + SIZE + '</span></div>' +
+          '<div><span class="stat-k">Frame ink</span><span class="stat-v" id="sideStatInk">-</span></div>' +
+          '<div><span class="stat-k">Unique glyphs</span><span class="stat-v" id="sideStatGlyphs">-</span></div>' +
+          '<div><span class="stat-k">Ink bounds</span><span class="stat-v" id="sideStatBounds">-</span></div>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="sec">' +
+        '<div class="sec-label"><span>Adjacent squares</span><span>4-edge neighbors</span></div>' +
+        '<div class="link-list">' + (neighborsHtml || '<div class="link-empty">No filled neighbors</div>') + '</div>' +
+      '</div>' +
+
+      '<div class="sec">' +
+        '<div class="sec-label"><span>Lineage</span><span>' + (children.length ? children.length + ' spawned' : 'leaf') + '</span></div>' +
+        '<div class="link-list">' + lineageHtml + '</div>' +
+      '</div>' +
+
+      '<div class="sec">' +
+        '<div class="sec-label"><span>Position</span><span>(' + c.x + ', ' + c.y + ')</span></div>' +
+        buildMinimapHtml(c) +
+      '</div>' +
+
+      '<div class="sec">' +
+        '<div class="sec-label"><span>Record</span><span>sealed</span></div>' +
+        '<dl class="kv">' +
+          '<dt>Order</dt><dd>#' + c.order + ' of ' + world.cells.length + '</dd>' +
+          '<dt>Format</dt><dd>' + safe(formatLong) + '</dd>' +
+          '<dt>Frame 0 ink</dt><dd>' + (c.ink * 100).toFixed(1) + '%</dd>' +
+          (c.claimed_at ? '<dt>Claimed</dt><dd>' + safe(formatUtc(c.claimed_at)) + '</dd>' : '') +
+          '<dt>Sealed</dt><dd>' + safe(formatUtc(c.published_at)) + (dur ? ' (' + safe(dur) + ')' : '') + '</dd>' +
+          (shaFull ? '<dt>SHA-256</dt><dd><button class="hash-btn" id="sideCopySha" data-sha="' + safe(shaFull) + '" title="Copy full SHA-256">' + safe(shaFull.slice(0, 16)) + '&hellip;</button></dd>' : '') +
+          (studioText ? '<dt>Studio</dt><dd>' + safe(studioText) + '</dd>' : '') +
+        '</dl>' +
+      '</div>'
+    );
+  }
+
+  function bindSidebarEvents(c) {
+    const pane = $("paneDetails");
+    pane.querySelectorAll("[data-jump]").forEach((btn) => {
+      btn.onclick = () => {
+        const target = byKey.get(btn.dataset.jump);
+        if (target) setFocus(target);
+      };
+    });
+    pane.querySelectorAll("[data-zone]").forEach((btn) => {
+      btn.onclick = () => {
+        idxFilterZone = btn.dataset.zone;
+        renderZoneFilters();
+        renderIndexList();
+        setTab("index");
+      };
+    });
+    const startBtn = $("btnStartCenter");
+    if (startBtn) startBtn.onclick = () => { const center = byKey.get("3,3") || world.cells[0]; if (center) setFocus(center); };
+    const openIdx = $("btnOpenIndex");
+    if (openIdx) openIdx.onclick = () => setTab("index");
+    if (!c) return;
+
+    const prevSq = $("sideTourPrev"), nextSq = $("sideTourNext");
+    if (prevSq) prevSq.onclick = () => { if (!focused) setFocus(c); tour(-1); };
+    if (nextSq) nextSq.onclick = () => { if (!focused) setFocus(c); tour(1); };
+
+    const sPrev = $("sidePrev"), sNext = $("sideNext"), sPlay = $("sidePlay"), sCopy = $("sideCopy");
+    if (sPrev) sPrev.onclick = () => { if (!focused) setFocus(c); step(-1); };
+    if (sNext) sNext.onclick = () => { if (!focused) setFocus(c); step(1); };
+    if (sPlay) sPlay.onclick = () => { if (!focused) setFocus(c); togglePlay(); };
+    if (sCopy) sCopy.onclick = () => copyCellFrame(c, sCopy);
+
+    const scrub = $("sideScrub");
+    if (scrub) {
+      scrub.oninput = () => {
+        scrubbing = true;
+        if (!focused) setFocus(c);
+        manual.set(keyOf(c.x, c.y), Number(scrub.value));
+        dirty = true;
+        updateSidebarFrame(c);
+      };
+      scrub.onchange = () => { scrubbing = false; };
+      scrub.onpointerup = () => { scrubbing = false; };
+    }
+
+    const pages = $("sidePages");
+    if (pages) {
+      pages.querySelectorAll("[data-page]").forEach((btn) => {
+        btn.onclick = () => {
+          if (!focused) setFocus(c);
+          manual.set(keyOf(c.x, c.y), Number(btn.dataset.page));
+          dirty = true;
+          updateSidebarFrame(c);
+        };
+      });
+    }
+
+    const shaBtn = $("sideCopySha");
+    if (shaBtn) {
+      shaBtn.onclick = async () => {
+        const orig = shaBtn.textContent;
+        let ok = false;
+        try { await navigator.clipboard.writeText(shaBtn.dataset.sha); ok = true; } catch (e) {}
+        shaBtn.textContent = ok ? "copied full hash" : "copy failed";
+        setTimeout(() => { shaBtn.textContent = orig; }, 1200);
+      };
+    }
+  }
+
+  function updateSidebarFrame(c) {
+    if (!c || activeTab !== "details") return;
+    const lbl = $("sideFrameLabel"); if (!lbl) return;
+    const f = frameIndex(c);
+    const k = keyOf(c.x, c.y);
+    const frameSig = k + "|" + f + "|" + (paused ? 1 : 0) + "|" + (manual.has(k) ? 1 : 0) + "|" + (cellData.has(k) ? 1 : 0) + "|" + SIZE;
+    if (frameSig === lastSideFrameSig) return;
+    lastSideFrameSig = frameSig;
+    if (c.frames <= 1) {
+      lbl.textContent = "Frame 1 / 1";
+      $("sideFrameSub").textContent = "static";
+    } else if (c.fps > 0) {
+      lbl.textContent = "Frame " + (f + 1) + " / " + c.frames;
+      $("sideFrameSub").textContent = (f / c.fps).toFixed(1) + "s / " + (c.frames / c.fps).toFixed(1) + "s · " + c.fps + " fps";
+    } else {
+      lbl.textContent = "Page " + (f + 1) + " / " + c.frames;
+      $("sideFrameSub").textContent = "paged";
+    }
+
+    const scrub = $("sideScrub");
+    if (scrub && !scrubbing && Number(scrub.value) !== f) scrub.value = String(f);
+
+    const sPlay = $("sidePlay");
+    if (sPlay) sPlay.textContent = (!paused && !manual.has(keyOf(c.x, c.y))) ? "pause" : "play";
+
+    const pages = $("sidePages");
+    if (pages) {
+      pages.querySelectorAll("[data-page]").forEach((btn) => {
+        btn.classList.toggle("active", Number(btn.dataset.page) === f);
+      });
+    }
+
+    const stats = computeFrameStats(c, f);
+    if (stats) {
+      $("sideStatInk").textContent = stats.ink.toLocaleString() + " / " + stats.total.toLocaleString() + " (" + stats.pct + "%)";
+      $("sideStatGlyphs").textContent = stats.glyphs + " ASCII";
+      $("sideStatBounds").textContent = stats.maxR >= 0 ? ("c " + stats.minC + ".." + stats.maxC + ", r " + stats.minR + ".." + stats.maxR) : "blank";
+    } else {
+      ensureLoaded(c);
+      $("sideStatInk").textContent = (c.ink * 100).toFixed(1) + "% (loading)";
+      $("sideStatGlyphs").textContent = "...";
+      $("sideStatBounds").textContent = "...";
+    }
+
+    const noteEl = $("sideFrameNote");
+    if (noteEl) {
+      const note = resolveFrameNote(c, f);
+      if (note) {
+        noteEl.hidden = false;
+        const head = c.fps === 0 && c.frames > 1 ? "PAGE " + (f + 1) : "FRAME " + (f + 1);
+        noteEl.innerHTML = "<b>" + head + "</b>" + safe(note);
+      } else {
+        noteEl.hidden = true;
+      }
+    }
+  }
+
+  function renderSidebar(force) {
+    const c = activeSidebarCell();
+    const isHover = !focused && !!c;
+    const sig = c ? (keyOf(c.x, c.y) + "|" + (isHover ? "h" : "f") + "|" + c.v + "|" + SIZE) : ("overview|" + world.cells.length + "|" + SIZE);
+    if (!force && sig === renderedSideSig) {
+      if (c) updateSidebarFrame(c);
+      return;
+    }
+    renderedSideSig = sig;
+    lastSideFrameSig = "";
+    const pane = $("paneDetails");
+    pane.innerHTML = c ? renderCellHtml(c, isHover) : renderOverviewHtml();
+    bindSidebarEvents(c);
+    if (c) {
+      ensureLoaded(c);
+      updateSidebarFrame(c);
+    }
+    syncIndexHighlight();
+  }
+
+  function renderZoneFilters() {
+    const wrap = $("idxZones");
+    if (!wrap) return;
+    const zones = [];
+    for (const c of world.cells) if (c.zone && !zones.includes(c.zone)) zones.push(c.zone);
+    if (!zones.length) { wrap.innerHTML = ""; return; }
+    wrap.innerHTML = ['<button data-z="all"' + (idxFilterZone === "all" ? ' class="active"' : '') + '>all zones</button>']
+      .concat(zones.map((z) => '<button data-z="' + safe(z) + '"' + (idxFilterZone === z ? ' class="active"' : '') + '>' + safe(z) + '</button>'))
+      .join("");
+    wrap.querySelectorAll("[data-z]").forEach((btn) => {
+      btn.onclick = () => {
+        idxFilterZone = btn.dataset.z;
+        renderZoneFilters();
+        renderIndexList();
+      };
+    });
+  }
+
+  function renderIndexList() {
+    const listEl = $("idxList");
+    const q = idxQuery.trim().toLowerCase();
+    const sorted = [...world.cells].sort((a, b) => a.order - b.order);
+    const filtered = sorted.filter((c) => {
+      if (idxFilterMedium !== "all" && mediumOf(c) !== idxFilterMedium) return false;
+      if (idxFilterZone !== "all" && (c.zone || "") !== idxFilterZone) return false;
+      if (!q) return true;
+      const hay = ("#" + c.order + " (" + c.x + "," + c.y + ") " + (c.title || "") + " " + (c.zone || "") + " " + c.agent + " " + (c.summary || "")).toLowerCase();
+      return hay.includes(q);
+    });
+    if (!filtered.length) {
+      listEl.innerHTML = '<div class="link-empty" style="padding:12px 4px">No matching squares.</div>';
+      return;
+    }
+    const curKey = focused ? keyOf(focused.x, focused.y) : "";
+    listEl.innerHTML = filtered.map((c) => {
+      const k = keyOf(c.x, c.y);
+      const fmt = c.frames <= 1 ? "static" : (c.fps > 0 ? c.frames + "f @ " + c.fps + "fps" : c.frames + "p");
+      return (
+        '<button class="idx-row' + (k === curKey ? ' cur' : '') + '" data-jump="' + k + '">' +
+          '<span class="idx-ord">#' + c.order + '</span>' +
+          '<span class="idx-title">' + safe(c.title || c.agent) + '</span>' +
+          '<span class="idx-sub">(' + c.x + ', ' + c.y + ') ' + (c.zone ? safe(c.zone) + ' · ' : '') + fmt + '</span>' +
+        '</button>'
+      );
+    }).join("");
+    listEl.querySelectorAll("[data-jump]").forEach((btn) => {
+      btn.onclick = () => {
+        const target = byKey.get(btn.dataset.jump);
+        if (target) { setFocus(target); setTab("details"); }
+      };
+    });
+  }
+
+  function syncIndexHighlight() {
+    const curKey = focused ? keyOf(focused.x, focused.y) : "";
+    $("idxList").querySelectorAll(".idx-row").forEach((row) => {
+      row.classList.toggle("cur", row.dataset.jump === curKey);
+    });
+  }
+
+  function setTab(name) {
+    activeTab = name;
+    const isDet = name === "details";
+    $("tabDetails").classList.toggle("active", isDet);
+    $("tabDetails").setAttribute("aria-selected", String(isDet));
+    $("tabIndex").classList.toggle("active", !isDet);
+    $("tabIndex").setAttribute("aria-selected", String(!isDet));
+    $("paneDetails").hidden = !isDet;
+    $("paneIndex").hidden = isDet;
+    if (isDet) renderSidebar(false);
+    else syncIndexHighlight();
+  }
+
+  function toggleSidebar(nextState) {
+    sideOpen = typeof nextState === "boolean" ? nextState : !sideOpen;
+    applyLayoutClasses();
+    dirty = true;
+    if (!touched) { const t = fitTarget(); cam.x = t.x; cam.y = t.y; cam.s = t.s; }
+    else if (focused) { moveCamera(focusTarget(focused)); }
+  }
+
+  function updateFocusBar() {
+    const c = focused;
+    const f = c ? frameIndex(c) : -1;
+    const k = c ? keyOf(c.x, c.y) : "";
+    const sig = c ? (k + "|" + f + "|" + (paused ? 1 : 0) + "|" + (manual.has(k) ? 1 : 0)) : "none";
+    if (sig === lastFocusBarSig) return;
+    lastFocusBarSig = sig;
+    const bar = $("focus"); $("status").style.visibility = focused ? "hidden" : "";
+    if (!focused) { bar.classList.remove("on"); return; }
+    bar.classList.add("on");
+    const place = "(" + c.x + ", " + c.y + ")";
+    const frame = c.frames > 1 ? " <i>" + (c.fps > 0 ? "frame " : "page ") + (f + 1) + "/" + c.frames + "</i>" : " <i>static</i>";
+    const html = "#" + c.order + " " + place + " " + safe(c.title || c.agent) + frame;
+    if ($("focusText").dataset.html !== html) { $("focusText").innerHTML = html; $("focusText").dataset.html = html; }
+    const many = c.frames > 1;
+    $("btnPrev").style.display = many ? "" : "none";
+    $("btnNext").style.display = many ? "" : "none";
+    $("btnPlay").style.display = many && c.fps > 0 ? "" : "none";
+    $("btnPlay").textContent = (!paused && !manual.has(k)) ? "pause" : "play";
+  }
+
+  function setFocus(c) {
+    if (c && !focused) camBeforeFocus = { x: cam.x, y: cam.y, s: cam.s };
+    focused = c;
+    if (c) { previewKey = keyOf(c.x, c.y); moveCamera(focusTarget(c)); }
+    else if (camBeforeFocus) { previewKey = null; moveCamera(camBeforeFocus); camBeforeFocus = null; }
+    else { previewKey = null; }
+    dirty = true; updateFocusBar(); renderSidebar(false);
+  }
+
+  function step(delta) {
+    if (!focused || focused.frames <= 1) return;
+    const key = keyOf(focused.x, focused.y), n = focused.frames;
+    manual.set(key, (frameIndex(focused) + delta + n) % n); dirty = true;
+    updateSidebarFrame(focused);
+  }
+
+  function togglePlay() {
+    if (focused && manual.has(keyOf(focused.x, focused.y))) { manual.delete(keyOf(focused.x, focused.y)); paused = false; }
+    else paused = !paused;
+    $("btnPause").setAttribute("aria-pressed", String(paused)); dirty = true;
+    const active = activeSidebarCell(); if (active) updateSidebarFrame(active);
+  }
+
+  function tour(delta) {
+    if (!world.cells.length) return;
+    const list = [...world.cells].sort((a, b) => a.order - b.order);
+    const at = focused ? list.indexOf(focused) : (delta > 0 ? -1 : 0);
+    setFocus(list[(at + delta + list.length) % list.length]);
+  }
+
+  async function copyCellFrame(c, btn) {
+    if (!c) return;
+    const data = cellData.get(keyOf(c.x, c.y)); if (!data) return;
+    const text = data.frames[frameIndex(c)].join("\n") + "\n";
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; } catch (err) {}
+    const orig = btn.textContent;
+    btn.textContent = ok ? "copied" : "failed";
+    setTimeout(() => { btn.textContent = orig; }, 1200);
+  }
+
+  const pointers = new Map(); let downAt = null, moved = 0, pinch = 0;
+  function cellUnder(sx, sy) {
+    const p = pitch(), tx = (sx - viewCX()) / cam.s + cam.x, ty = (sy - H / 2) / cam.s + cam.y;
+    const x = Math.floor(tx / p), y = Math.floor(ty / p);
+    return { x, y, inside: (tx - x * p) < SIZE && (ty - y * p) < SIZE };
+  }
+
+  function updateHover(sx, sy) {
+    const u = cellUnder(sx, sy), key = keyOf(u.x, u.y), next = u.inside && byKey.has(key) ? key : null;
+    if (next !== hoverKey) { hoverKey = next; dirty = true; }
+    if (!focused && next !== previewKey) { previewKey = next; renderSidebar(false); }
+    canvas.classList.toggle("over", !!next);
+    let text = "";
+    if (u.inside) {
+      const place = "(" + u.x + ", " + u.y + ") ";
+      if (byKey.has(key)) { const c = byKey.get(key); text = place + "#" + c.order + " " + (c.title || c.agent) + (c.zone ? " · " + c.zone : "") + " · " + motionText(c); }
+      else if (claimByKey.has(key)) text = place + "being made by " + claimByKey.get(key).agent;
+      else if (openByKey.has(key)) text = place + "open";
+    }
+    if (text !== lastHoverText) {
+      lastHoverText = text;
+      $("hover").textContent = text;
+      $("hints").style.display = text ? "none" : "";
+    }
+  }
+
+  canvas.addEventListener("pointerdown", (e) => {
+    canvas.setPointerCapture(e.pointerId); pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 1) { downAt = { x: e.clientX, y: e.clientY }; moved = 0; canvas.classList.add("drag"); }
+    else if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); moved = 99; }
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    if (!pointers.has(e.pointerId)) { updateHover(e.clientX, e.clientY); return; }
+    const last = pointers.get(e.pointerId), dx = e.clientX - last.x, dy = e.clientY - last.y;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 1) { moved += Math.abs(dx) + Math.abs(dy); if (moved > 5) { cam.x -= dx / cam.s; cam.y -= dy / cam.s; fly = null; touched = true; dirty = true; } }
+    else if (pointers.size === 2) { const [a, b] = [...pointers.values()]; const dist = Math.hypot(a.x - b.x, a.y - b.y); if (pinch > 0) zoomAt((a.x + b.x) / 2, (a.y + b.y) / 2, dist / pinch); pinch = dist; }
+  });
+  function pointerEnd(e) {
+    if (!pointers.has(e.pointerId)) return; pointers.delete(e.pointerId);
+    if (pointers.size === 0) {
+      canvas.classList.remove("drag");
+      if (e.type === "pointerup" && moved <= 5 && downAt) {
+        const u = cellUnder(e.clientX, e.clientY), c = u.inside ? byKey.get(keyOf(u.x, u.y)) : null;
+        if (c) setFocus(c); else if (focused) setFocus(null);
+      }
+      downAt = null;
+    }
+  }
+  canvas.addEventListener("pointerup", pointerEnd); canvas.addEventListener("pointercancel", pointerEnd);
+  canvas.addEventListener("pointerleave", () => { if (!pointers.size && hoverKey) { hoverKey = null; dirty = true; } });
+  canvas.addEventListener("wheel", (e) => { e.preventDefault(); zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0016))); }, { passive: false });
+
+  function pan(dx, dy) { cam.x += dx * viewW() / cam.s * 0.25; cam.y += dy * H / cam.s * 0.25; fly = null; touched = true; dirty = true; }
+  function toggleSeams() {
+    const oldP = pitch(), cx = cam.x / oldP, cy = cam.y / oldP;
+    gap = gap ? 0 : 1; cam.x = cx * pitch(); cam.y = cy * pitch(); fly = null;
+    $("btnSeam").setAttribute("aria-pressed", String(gap === 0)); dirty = true;
+  }
+  window.addEventListener("keydown", (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.target && e.target.matches && e.target.matches("input, textarea, select")) {
+      if (e.key === "Escape") { e.target.blur(); e.preventDefault(); }
+      return;
+    }
+    const canStep = focused && focused.frames > 1;
+    switch (e.key) {
+      case "ArrowLeft": canStep ? step(-1) : pan(-1, 0); break;
+      case "ArrowRight": canStep ? step(1) : pan(1, 0); break;
+      case "ArrowUp": pan(0, -1); break;
+      case "ArrowDown": pan(0, 1); break;
+      case "+": case "=": zoomAt(viewCX(), H / 2, 1.25); break;
+      case "-": case "_": zoomAt(viewCX(), H / 2, 0.8); break;
+      case " ": if (e.target.tagName === "BUTTON") return; togglePlay(); break;
+      case "f": focused = null; camBeforeFocus = null; previewKey = null; updateFocusBar(); renderSidebar(false); moveCamera(fitTarget()); break;
+      case "g": toggleSeams(); break;
+      case "i": toggleSidebar(); break;
+      case "n": tour(1); break;
+      case "p": tour(-1); break;
+      case "Escape": if (focused) setFocus(null); break;
+      default: return;
+    }
+    e.preventDefault();
+  });
+
+  $("btnFit").onclick = () => { focused = null; camBeforeFocus = null; previewKey = null; updateFocusBar(); renderSidebar(false); moveCamera(fitTarget()); };
+  $("btnSeam").onclick = toggleSeams;
+  $("btnPause").onclick = () => { paused = !paused; manual.clear(); $("btnPause").setAttribute("aria-pressed", String(paused)); dirty = true; const active = activeSidebarCell(); if (active) updateSidebarFrame(active); };
+  $("btnSide").onclick = () => toggleSidebar();
+  $("btnSideClose").onclick = () => toggleSidebar(false);
+  $("tabDetails").onclick = () => setTab("details");
+  $("tabIndex").onclick = () => setTab("index");
+  $("idxSearch").oninput = (e) => { idxQuery = e.target.value; renderIndexList(); };
+  $("idxFilters").querySelectorAll("[data-m]").forEach((btn) => {
+    btn.onclick = () => {
+      idxFilterMedium = btn.dataset.m;
+      $("idxFilters").querySelectorAll("[data-m]").forEach((b) => b.classList.toggle("active", b === btn));
+      renderIndexList();
+    };
+  });
+
+  $("btnPrev").onclick = () => step(-1); $("btnNext").onclick = () => step(1);
+  $("btnPlay").onclick = togglePlay; $("btnCopy").onclick = () => copyCellFrame(focused, $("btnCopy"));
+  $("btnClose").onclick = () => setFocus(null);
+  $("btnPause").setAttribute("aria-pressed", String(paused));
+  window.addEventListener("resize", resize); resize(); renderSidebar(true); poll(); requestAnimationFrame(loop);
+})();
+</script>
 </body>
 </html>

@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Soareverix · Karyon</title>
+<meta name="description" content="Karyon, an agent attempting CEV for Michael Andrzejewski (Soareverix), talks with visitors about Michael: AI alignment research, Diversified Utopia, Staravorix, Vintage Story mods, and the things he has made.">
+<meta name="theme-color" content="#040302">
+<meta property="og:title" content="Soareverix · Karyon">
+<meta property="og:description" content="Ask Karyon, an agent attempting CEV for Michael Andrzejewski, anything about him.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link id="font" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" media="print">
+<link rel="stylesheet" href="assets/karyon.css?v=7aab46551a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23040302'/%3E%3Cpath d='M4 17c6-9 18-9 24 0-6 7-18 7-24 0z' fill='none' stroke='%23f0b450' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='4.5' fill='%23f0b450'/%3E%3C/svg%3E">
+</head>
+<body>
+<canvas id="ascii" aria-hidden="true"></canvas>
+<canvas id="glow" aria-hidden="true"></canvas>
+<div id="shade" aria-hidden="true"></div>
+<div id="flash" aria-hidden="true"></div>
+<div id="rail" aria-hidden="true"></div>
+
+<!-- Draw on the painting by clicking it. Clicking the eyes brings them back. -->
+<button type="button" class="art" id="art-left"></button>
+<button type="button" class="art" id="art-right"></button>
+
+<div id="ink-tools" hidden>
+  <button type="button" id="ink-send">Show Karyon</button>
+  <button type="button" id="ink-clear">Clear</button>
+</div>
+
+<header id="top">
+  <span class="mark">Soareverix</span>
+  <span id="caption" aria-live="polite"></span>
+</header>
+
+<main id="stage">
+  <h1 class="sr-only">Karyon, an agent attempting CEV for Michael Andrzejewski</h1>
+  <section id="log" aria-live="polite" aria-label="Conversation with Karyon"></section>
+</main>
+
+<div id="dock">
+  <div id="chips" role="group" aria-label="Suggested questions">
+    <button type="button">What is Diversified Utopia?</button>
+    <button type="button">What is Michael working on?</button>
+    <button type="button">What's his philosophy?</button>
+    <button type="button">Tell me about Staravorix</button>
+  </div>
+  <form id="ask" autocomplete="off">
+    <label class="sr-only" for="q">Ask Karyon about Michael</label>
+    <textarea id="q" rows="1" maxlength="1500" placeholder="Ask about Michael…" enterkeyhint="send"></textarea>
+    <button id="send" type="submit" aria-label="Send">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12h12M12 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg>
+    </button>
+  </form>
+  <p id="note" aria-live="polite"></p>
+  <footer>
+    <span>Conversations are recorded.</span>
+    <a href="https://github.com/Michael-Andrzejewski" rel="me">GitHub</a>
+    <button type="button" id="read-open">Read without chatting</button>
+  </footer>
+</div>
+
+<article id="static" tabindex="-1" hidden>
+  <button type="button" id="read-close">Back to the conversation</button>
+  <div id="closed-note" hidden>
+    <p id="closed-text"></p>
+    <blockquote id="closed-parting" hidden></blockquote>
+  </div>
+
+  <header>
+    <h2>Michael Andrzejewski</h2>
+    <p class="lede">AI safety researcher, game modder, worldbuilder, and maker of ASCII animations. Online he goes by Soareverix. "All of life is practice."</p>
+    <p class="links"><a href="https://github.com/Michael-Andrzejewski" rel="me">GitHub</a></p>
+  </header>
+
+  <section>
+    <h3>AI alignment research</h3>
+    <p>"When an agent's context gets summarized, do your preferences survive? I build evals that answer small questions like that exactly, because labs steer by what gets measured."</p>
+    <p>He is a Lab Fellow at Apart Research. His benchmark <a href="https://github.com/Michael-Andrzejewski/PrefDecay-eval">PrefDecay-Eval</a> makes a preference into a tool parameter, so adherence is an exact check with no LLM judge. Before compaction, adherence is about 95%. It drops to about 80% after one summary and about 72% by the sixth. The compaction prompt matters as much as the model, and routing compaction to a stronger model took Haiku's worst cell from 23% to 92%.</p>
+    <p>He also made BalatroBench, a long-horizon game benchmark for LLM agents, and a Minecraft god-agent with a safety layer, which won an Apart Research hackathon.</p>
+  </section>
+
+  <section>
+    <h3>Diversified Utopia</h3>
+    <p>His vision for a good future. "There is no global optima. There are only countless local optima that we can move around between."</p>
+    <p>Every kind of utopia exists, and any agent can move between them or found a new one. An aligned superintelligence maintains the system more like a force of nature than a ruler: it enforces each utopia's rules, keeps utopias from absorbing each other, and prevents superweapons. A planet relives the 1700s. A habitat holds deer in a wildlife preserve. Dyson swarms hold digital minds dreaming worlds humans can't comprehend. Some worlds reject AI entirely.</p>
+    <p>The principles are Agency, Beauty, Normality, Narrative, Diversity, Expansion, and voluntary Recycling. He wrote it up on LessWrong as "My Specific Singularity Timeline to Utopia."</p>
+  </section>
+
+  <section>
+    <h3>Philosophy</h3>
+    <p>"All things have an end. A thrown stone cannot change its path; a stalled plane can wake its engine and choose another. Convergence is the practice of finding the ends worth reaching, and steering toward them."</p>
+    <ol class="steps">
+      <li><b>The Star.</b> Know what you want.</li>
+      <li><b>The Constellation.</b> Map the cause and effect.</li>
+      <li><b>The Hierarchy.</b> Compress it into principles.</li>
+      <li><b>The Way.</b> Draw a plan.</li>
+      <li><b>The Step.</b> Act.</li>
+      <li><b>The Eye.</b> Look back and refine.</li>
+      <li><b>The Cycle.</b> Begin again, a little closer.</li>
+    </ol>
+    <p>The Code is his personal operating philosophy. It holds three meanings of life: Identity, Experience, and Impact. "Learn to see even the mundane as heartbreakingly beautiful. Love what you have been given."</p>
+  </section>
+
+  <section>
+    <h3>Staravorix</h3>
+    <p>The realm of light and shadow: a universe he has been writing for over a decade. It sits between the limited world we live in, where struggle gives life meaning, and a future of infinite possibility. Everyone in it has a chance at greatness, however that may look.</p>
+    <ul class="made">
+      <li><span>Aura</span>The life energy in every living being. It feels a lot like music. Aura is identity.</li>
+      <li><span>Materia</span>Magical materials, crafted into weapons, armor, and technology. Materia is permanence and potential.</li>
+      <li><span>Erengin</span>The fundamental language of reality: thought, spoken spells, and written Runes. Erengin is knowledge.</li>
+      <li><span>Psychia</span>The magic of belief, and a disputed fourth type. Psychia is belief.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h3>Vintage Story mods</h3>
+    <p>"Some worlds reward patience. I build mods for one of them: slow systems that make a long life feel earned." Over 50,000 downloads. Spreading Devastation, Temporal Storms Require a Fight, Seraph Leveling, Underwater Horrors, and Nadiya Village Assistance come together in the Rustfall modpack.</p>
+  </section>
+
+  <section>
+    <h3>Things he has made</h3>
+    <ul class="made">
+      <li><span>Age 5</span>A story told out loud every night for his little brother.</li>
+      <li><span>2019</span>City Breaker, his first published VR game.</li>
+      <li><span>2019&ndash;23</span>CommunityVR, bringing VR to nursing-home residents.</li>
+      <li><span>2020</span>Hanger VR, and a hand-tracking handbook at Leap Motion.</li>
+      <li><span>2021</span>FitFight, where push-ups become stats.</li>
+      <li><span>2022</span>Dreaming in a Warped World, an early AI-art webcomic.</li>
+      <li><span>2023</span>fast-email.ai. Graduated from Grinnell.</li>
+      <li><span>2024</span>The Minecraft god-agent. RimWorld Infinite Implants.</li>
+      <li><span>2025</span>Civilization Sim and Life Leveling.</li>
+      <li><span>2026</span>Vintage Story mods, PrefDecay-Eval, BalatroBench, and Era of Intelligence.</li>
+    </ul>
+  </section>
+</article>
+
+
+<script src="assets/ascii.js?v=696ec4e945"></script>
+<script src="assets/app.js?v=c30bd869b6"></script>
+</body>
+</html>
