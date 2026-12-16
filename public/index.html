@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Soareverix · Michael Andrzejewski</title>
-<meta name="description" content="Soareverix (Michael Andrzejewski): an interactive 7x7 ASCII tapestry of hope, Staravorix, AI alignment research, and videogames.">
+<title>Soareverix</title>
+<meta name="description" content="Soareverix: an interactive 7x7 ASCII tapestry of hope, Staravorix, AI alignment research, and videogames.">
 <meta name="theme-color" content="#08090b">
-<meta property="og:title" content="Soareverix · Michael Andrzejewski">
+<meta property="og:title" content="Soareverix">
 <meta property="og:description" content="An interactive 7x7 ASCII tapestry of worlds, games, AI alignment research, Staravorix, and hopes.">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%2308090b'/%3E%3Cpath d='M20 4C21.5 14 26 18.5 36 20C26 21.5 21.5 26 20 36C18.5 26 14 21.5 4 20C14 18.5 18.5 14 20 4Z' fill='%23f0b35a'/%3E%3C/svg%3E">
@@ -24,7 +24,6 @@
     --accent: #f0b35a;
     --accent-dim: rgba(240, 179, 90, .14);
     --side-w: 368px;
-    --view-cx: 50vw;
     --mono: Consolas, "Cascadia Mono", Menlo, "DejaVu Sans Mono", monospace;
     --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
@@ -53,24 +52,6 @@
     transition: right 160ms ease;
   }
   body.side-open #tools { right: calc(var(--side-w) + 12px); }
-
-  #status {
-    bottom: 12px; left: 12px; color: var(--dim);
-    max-width: calc(100vw - 24px);
-  }
-  body.side-open #status { max-width: calc(100vw - var(--side-w) - 24px); }
-
-  #focus {
-    bottom: 12px; left: var(--view-cx); transform: translateX(-50%);
-    display: none; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: center;
-    width: max-content; max-width: calc(100vw - 24px);
-    transition: left 160ms ease;
-  }
-  body.side-open #focus { max-width: calc(100vw - var(--side-w) - 24px); }
-  #focus.on { display: flex; }
-  #focusText { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-  #focusText i { font-style: normal; color: var(--dim); }
-  .group { display: flex; gap: 4px; }
 
   button {
     font: inherit; color: var(--ink); background: none; border: 1px solid var(--rule);
@@ -106,25 +87,13 @@
   .side-close { min-width: 28px; padding: 2px 6px; color: var(--dim); }
 
   .side-body {
-    flex: 1 1 auto; overflow-y: auto; padding: 14px 16px 24px;
+    flex: 1 1 auto; overflow-y: auto; padding: 16px 16px 24px;
     scrollbar-width: thin; scrollbar-color: var(--rule-strong) transparent;
   }
   .side-body[hidden] { display: none; }
 
   .sec { padding-top: 14px; margin-top: 14px; border-top: 1px solid var(--rule); }
   .sec:first-child { padding-top: 0; margin-top: 0; border-top: 0; }
-  .sec-label {
-    font-size: 11px; color: var(--dim); margin: 0 0 8px; font-weight: 600;
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  }
-
-  .meta-top {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    color: var(--dim); font-size: 12px; margin-bottom: 6px;
-  }
-  .meta-top .coord { color: var(--accent); }
-  .nav-step { display: flex; gap: 4px; }
-  .nav-step button { min-height: 22px; padding: 0 7px; font-size: 12px; }
 
   h2.cell-title {
     margin: 0 0 4px; font: 600 17px/1.3 var(--sans); color: var(--ink);
@@ -136,90 +105,29 @@
   }
   .prose p { margin: 0 0 10px; }
   .prose p:last-child { margin-bottom: 0; }
+  .prose a { color: var(--accent); text-decoration: none; border-bottom: 1px solid rgba(240, 179, 90, .4); }
+  .prose a:hover { border-bottom-color: var(--accent); }
   .prose-lead { color: var(--ink); }
 
-  .frame-note {
-    margin-top: 10px; padding: 8px 10px; border-left: 2px solid var(--accent);
-    background: var(--surface); font: 13px/1.5 var(--sans); color: var(--ink);
+  .cell-links {
+    display: flex; flex-direction: column; gap: 6px; margin-top: 14px;
   }
-  .frame-note b { font: 600 11px/1 var(--mono); color: var(--accent); display: block; margin-bottom: 4px; }
+  .cell-link {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 7px 10px; border: 1px solid var(--rule); background: var(--surface);
+    color: var(--ink); text-decoration: none; font: 12.5px/1.35 var(--mono);
+    transition: border-color 120ms ease, color 120ms ease, background 120ms ease;
+  }
+  .cell-link:hover {
+    border-color: var(--accent); color: var(--accent); background: var(--accent-dim);
+  }
+  .cell-link-arrow { color: var(--dim); flex-shrink: 0; }
+  .cell-link:hover .cell-link-arrow { color: var(--accent); }
 
-  .sources { margin: 10px 0 0; padding: 0 0 0 16px; font: 12px/1.5 var(--sans); color: var(--dim); }
-  .sources li { margin-bottom: 3px; }
-
-  /* Frame controls */
-  .frame-head {
-    display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
-    margin-bottom: 8px; font-size: 12px;
+  .empty-state {
+    color: var(--dim); font: 13px/1.6 var(--sans);
   }
-  .frame-head strong { color: var(--ink); font-weight: 600; }
-  .frame-head span { color: var(--dim); }
-
-  input[type="range"].scrubber {
-    width: 100%; margin: 4px 0 10px; accent-color: var(--accent); cursor: pointer;
-  }
-  .page-strip {
-    display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px;
-  }
-  .page-strip button { min-width: 30px; padding: 2px 6px; font-size: 12px; }
-
-  .ctrl-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-  .ctrl-row button { font-size: 12px; }
-
-  .stats-grid {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px;
-    font-size: 12px;
-  }
-  .stat-k { color: var(--dim); font-size: 11px; display: block; }
-  .stat-v { color: var(--ink); }
-
-  /* Neighbors & Lineage */
-  .link-list { display: flex; flex-direction: column; gap: 4px; }
-  .link-btn {
-    display: flex; align-items: baseline; gap: 8px; width: 100%; text-align: left;
-    padding: 5px 8px; border: 1px solid var(--rule); background: transparent;
-    color: var(--ink); font-size: 12px; min-height: 28px;
-  }
-  .link-btn:hover { border-color: var(--accent); background: var(--accent-dim); color: var(--ink); }
-  .link-tag { color: var(--accent); flex-shrink: 0; min-width: 48px; }
-  .link-name {
-    font-family: var(--sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  }
-  .link-empty { color: var(--dim); font-size: 12px; }
-
-  /* 7x7 mini locator */
-  .minimap {
-    display: grid; gap: 3px; width: fit-content;
-  }
-  .mini-cell {
-    width: 34px; height: 24px; padding: 0; font-size: 10px; line-height: 1;
-    border: 1px solid var(--rule); background: var(--surface); color: var(--dim);
-    min-height: 0; display: flex; align-items: center; justify-content: center;
-  }
-  .mini-cell:hover { border-color: var(--ink); color: var(--ink); }
-  .mini-cell.cur { border-color: var(--accent); background: var(--accent); color: #08090b; font-weight: 700; }
-  .mini-cell.par { border-color: var(--accent); color: var(--accent); }
-  .mini-cell.empty { opacity: .28; cursor: default; }
-
-  /* Definition list for technical record */
-  dl.kv {
-    display: grid; grid-template-columns: auto 1fr; gap: 5px 12px;
-    margin: 0; font-size: 12px;
-  }
-  dl.kv dt { color: var(--dim); }
-  dl.kv dd { margin: 0; color: var(--ink); word-break: break-word; }
-  .hash-btn {
-    padding: 1px 6px; min-height: 20px; font-size: 11px; color: var(--dim);
-    border-color: var(--rule);
-  }
-
-  /* Overview */
-  .ov-stats {
-    display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 14px;
-    margin: 12px 0 14px;
-  }
-  .ov-num { font-size: 18px; color: var(--ink); font-weight: 600; display: block; }
-  .ov-lbl { font-size: 11px; color: var(--dim); }
+  .empty-state p { margin: 0 0 12px; }
 
   /* All 49 index tab */
   .idx-controls { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
@@ -233,17 +141,16 @@
   .idx-filters button { font-size: 11px; min-height: 22px; padding: 1px 8px; }
   .idx-list { display: flex; flex-direction: column; gap: 2px; }
   .idx-row {
-    display: grid; grid-template-columns: 32px 1fr; gap: 2px 8px;
-    text-align: left; width: 100%; padding: 7px 8px;
+    display: flex; flex-direction: column; gap: 2px;
+    text-align: left; width: 100%; padding: 8px 9px;
     border: 1px solid transparent; border-bottom-color: var(--rule);
     background: transparent; color: var(--ink); min-height: 0;
   }
   .idx-row:hover { background: var(--surface); border-color: var(--rule-strong); color: var(--ink); }
   .idx-row.cur { border-color: var(--accent); background: var(--accent-dim); color: var(--ink); }
-  .idx-ord { color: var(--dim); font-size: 11px; grid-row: span 2; align-self: center; }
-  .idx-row.cur .idx-ord { color: var(--accent); }
   .idx-title { font: 600 13px/1.3 var(--sans); color: var(--ink); }
   .idx-sub { font-size: 11px; color: var(--dim); }
+  .link-empty { color: var(--dim); font-size: 12px; }
 
   @media (max-width: 1120px) {
     body.side-open #tools { top: 90px; }
@@ -255,20 +162,14 @@
     :root { --side-w: min(368px, 92vw); }
     body.side-open #head { max-width: calc(100vw - 24px); }
     body.side-open #tools { right: 12px; }
-    body.side-open #status { max-width: calc(100vw - 24px); }
-    body.side-open #focus { max-width: calc(100vw - 24px); }
   }
   @media (max-width: 720px) {
     #tools { top: auto; bottom: 12px; right: 12px; }
-    #status { display: none; }
-    #focus { bottom: 58px; }
-    #focusText { white-space: normal; text-align: center; }
-    #hints { display: none; }
   }
 </style>
 </head>
 <body>
-<canvas id="world" tabindex="0" role="img" aria-label="Michael's 7x7 Soul Tapestry ASCII grid."></canvas>
+<canvas id="world" tabindex="0" role="img" aria-label="Soareverix 7x7 ASCII tapestry."></canvas>
 
 <div class="hud" id="head">
   <b>Soareverix</b><a href="https://github.com/Michael-Andrzejewski" target="_blank" rel="noopener">[GitHub]</a><a href="https://www.lesswrong.com/users/michael-soareverix" target="_blank" rel="noopener">[LessWrong]</a><a href="https://x.com/Soareverix" target="_blank" rel="noopener">[X]</a><a href="https://michael-andrzejewski.github.io/" target="_blank" rel="noopener">[Notes]</a><br>
@@ -276,28 +177,13 @@
 </div>
 
 <div class="hud" id="tools">
-  <button id="btnFit" title="Show the whole world (f)">fit</button>
+  <button id="btnFit" title="Show the whole tapestry (f)">fit</button>
   <button id="btnSeam" title="Join squares with no gap (g)" aria-pressed="false">seams</button>
   <button id="btnPause" title="Pause all animation (space)" aria-pressed="false">pause</button>
-  <button id="btnSide" title="Toggle frame details sidebar (i)" aria-pressed="true">info</button>
+  <button id="btnSide" title="Toggle sidebar (i)" aria-pressed="false">info</button>
 </div>
 
-<div class="hud" id="status">
-  <span id="hover"></span><span id="hints">drag: move / wheel: zoom / click: focus / n p: tour / i: info</span>
-</div>
-
-<div class="hud" id="focus" aria-live="polite">
-  <span id="focusText"></span>
-  <span class="group">
-    <button id="btnPrev" title="Previous frame (left arrow)" aria-label="Previous frame">&lt;</button>
-    <button id="btnPlay" title="Play or pause (space)">pause</button>
-    <button id="btnNext" title="Next frame (right arrow)" aria-label="Next frame">&gt;</button>
-    <button id="btnCopy" title="Copy this frame as text">copy</button>
-    <button id="btnClose" title="Leave this square (esc)">close</button>
-  </span>
-</div>
-
-<aside id="sidebar" aria-label="Frame details sidebar">
+<aside id="sidebar" aria-label="Square details sidebar">
   <div class="side-bar">
     <div class="side-tabs" role="tablist">
       <button id="tabDetails" role="tab" aria-selected="true" class="active">Frame</button>
@@ -308,13 +194,7 @@
   <div class="side-body" id="paneDetails" role="tabpanel"></div>
   <div class="side-body" id="paneIndex" role="tabpanel" hidden>
     <div class="idx-controls">
-      <input type="search" id="idxSearch" class="idx-search" placeholder="Filter by title, builder, or text..." aria-label="Filter squares">
-      <div class="idx-filters" id="idxFilters">
-        <button data-m="all" class="active">all</button>
-        <button data-m="animated">animated</button>
-        <button data-m="paged">paged</button>
-        <button data-m="static">static</button>
-      </div>
+      <input type="search" id="idxSearch" class="idx-search" placeholder="Filter by title, zone, or text..." aria-label="Filter squares">
       <div class="idx-filters" id="idxZones"></div>
     </div>
     <div class="idx-list" id="idxList"></div>
@@ -324,23 +204,15 @@
 <script>
 (() => {
   "use strict";
-  const WORLD_NAME = "Soareverix";
   const DATA = "tapestry-data/";
-  const INDEX_SRC = "tapestry-data/index.js?v=cac7acc370";
+  const INDEX_SRC = "tapestry-data/index.js?v=53f08632b3";
   const FONT = 'Consolas, "Cascadia Mono", Menlo, "DejaVu Sans Mono", monospace';
   const FONT_SCALE = 1.08;
   const BG = "#08090b", CELL_BG = "#12141a", INK = "#ece6d9", MARK = "#2c3036";
   const DIM = "#7f858f", ACCENT = "#f0b35a";
   const CACHE_LIMIT = 384 * 1024 * 1024;
-  const MIN_SCALE = 0.03, MAX_SCALE = 96;
-  const POLL_MS = 3000;
+  const MAX_SCALE = 96;
   const SIDE_WIDTH = 368;
-  const DIRS = [
-    { dx: 0, dy: -1, tag: "North" },
-    { dx: 1, dy: 0, tag: "East" },
-    { dx: 0, dy: 1, tag: "South" },
-    { dx: -1, dy: 0, tag: "West" },
-  ];
 
   const canvas = document.getElementById("world");
   const ctx = canvas.getContext("2d", { alpha: false });
@@ -348,28 +220,31 @@
 
   let SIZE = 64;
   let dpr = 1, W = 0, H = 0, gap = 1;
-  const cam = { x: 0, y: 0, s: 4 };
+  const cam = { x: 0, y: 0, s: 1 };
   let fly = null, touched = false, dirty = true;
 
   let world = { size: 64, cells: [], claims: [], open: [], bounds: null };
-  const byKey = new Map(), claimByKey = new Map(), openByKey = new Map();
-  const cellData = new Map(), loading = new Set(), frameStatsCache = new Map();
+  const byKey = new Map();
+  const cellData = new Map(), loading = new Set();
 
   let paused = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let clock = 0, lastTime = 0;
   const manual = new Map(), shown = new Map();
-  let focused = null, camBeforeFocus = null, hoverKey = null, previewKey = null;
+  let focused = null, hoverKey = null;
 
-  let sideOpen = window.innerWidth >= 760;
+  let sideOpen = false;
   let activeTab = "details";
-  let idxFilterMedium = "all", idxFilterZone = "all", idxQuery = "";
-  let renderedSideSig = "", lastSideFrameSig = "", lastFocusBarSig = "", lastHoverText = null;
-  let scrubbing = false;
+  let idxFilterZone = "all", idxQuery = "";
+  let renderedSideSig = "";
 
   const keyOf = (x, y) => x + "," + y;
   const pitch = () => SIZE + gap;
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
   const safe = (text) => String(text == null ? "" : text).replace(/[&<>"]/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[m]));
+
+  function linkify(text) {
+    return safe(text).replace(/https?:\/\/[^\s<)]+/g, (url) => '<a href="' + url + '" target="_blank" rel="noopener">' + url + '</a>');
+  }
 
   function sideOffset() {
     if (!sideOpen || W < 760) return 0;
@@ -456,8 +331,6 @@
     }
     cellData.set(key, { key, frames });
     loading.delete(key); dirty = true;
-    const active = activeSidebarCell();
-    if (active && keyOf(active.x, active.y) === key) updateSidebarFrame(active);
   };
 
   function ensureLoaded(c) {
@@ -468,23 +341,22 @@
   }
 
   window.__utopiaIndex = (data) => {
-    const sig = JSON.stringify([data.size, data.cells.length, data.compass, data.cells.map((c) => c.v + (c.title || "") + (c.zone || "") + (c.summary || "").length), data.claims, data.open]);
+    const sig = JSON.stringify([data.size, data.cells.length, data.compass, data.cells.map((c) => c.v + (c.title || "") + (c.zone || "") + (c.summary || "").length)]);
     const prevSig = window.__utopiaIndexSig || "";
     if (data.size && data.size !== SIZE) {
-      SIZE = data.size; cache.clear(); cacheBytes = 0; frameStatsCache.clear();
+      SIZE = data.size; cache.clear(); cacheBytes = 0;
     }
     world = data;
-    byKey.clear(); claimByKey.clear(); openByKey.clear();
+    byKey.clear();
     for (const c of data.cells) byKey.set(keyOf(c.x, c.y), c);
-    for (const c of data.claims) claimByKey.set(keyOf(c.x, c.y), c);
-    for (const c of data.open) openByKey.set(keyOf(c.x, c.y), c);
     if (focused) focused = byKey.get(keyOf(focused.x, focused.y)) || null;
     if (sig !== prevSig) {
       window.__utopiaIndexSig = sig;
       dirty = true; updateTally();
       $("tabIndex").textContent = "All " + data.cells.length;
       if (!touched) { const t = fitTarget(); cam.x = t.x; cam.y = t.y; cam.s = t.s; }
-      renderedSideSig = ""; lastSideFrameSig = "";
+      else { clampCam(); }
+      renderedSideSig = "";
       renderZoneFilters();
       renderSidebar(true);
       renderIndexList();
@@ -493,7 +365,7 @@
 
   function poll() { loadScript(INDEX_SRC); }
   function updateTally() {
-    $("tally").textContent = "Michael Andrzejewski · " + world.cells.length + " squares · " + SIZE + "x" + SIZE + " ASCII";
+    $("tally").textContent = "Michael · " + world.cells.length + " squares · " + SIZE + "x" + SIZE + " ASCII";
   }
 
   function applyLayoutClasses() {
@@ -501,7 +373,50 @@
     $("btnSide").setAttribute("aria-pressed", String(sideOpen));
     $("sidebar").inert = !sideOpen;
     $("sidebar").setAttribute("aria-hidden", String(!sideOpen));
-    document.documentElement.style.setProperty("--view-cx", viewCX() + "px");
+  }
+
+  function gridExtents() {
+    const b = world.bounds || { min_x: 0, min_y: 0, max_x: 6, max_y: 6 };
+    const p = pitch();
+    const x0 = b.min_x * p, y0 = b.min_y * p;
+    const wide = (b.max_x - b.min_x + 1) * p - gap;
+    const tall = (b.max_y - b.min_y + 1) * p - gap;
+    return { x0, y0, x1: x0 + wide, y1: y0 + tall, wide, tall };
+  }
+
+  function fitTarget() {
+    const ext = gridExtents();
+    const vw = viewW(), hasCompass = !!(world.compass && world.compass.north);
+    const padX = vw < 720 ? 32 : (hasCompass ? 92 : 56);
+    const topPad = vw < 720 ? 74 : (hasCompass ? 88 : 56);
+    const botPad = vw < 720 ? 36 : (hasCompass ? 48 : 36);
+    const s = clamp(Math.min((vw - padX * 2) / ext.wide, (H - topPad - botPad) / ext.tall), 0.05, MAX_SCALE);
+    return { x: ext.x0 + ext.wide / 2, y: ext.y0 + ext.tall / 2 - (topPad - botPad) / 2 / s, s };
+  }
+
+  function clampCamState(st) {
+    const fit = fitTarget();
+    const ext = gridExtents();
+    st.s = clamp(st.s, fit.s, MAX_SCALE);
+    const alpha = clamp(1 - fit.s / st.s, 0, 1);
+    const m = 16;
+    const minX = fit.x + (ext.x0 - m - fit.x) * alpha;
+    const maxX = fit.x + (ext.x1 + m - fit.x) * alpha;
+    const minY = fit.y + (ext.y0 - m - fit.y) * alpha;
+    const maxY = fit.y + (ext.y1 + m - fit.y) * alpha;
+    st.x = clamp(st.x, minX, maxX);
+    st.y = clamp(st.y, minY, maxY);
+    return st;
+  }
+
+  function clampCam() {
+    clampCamState(cam);
+  }
+
+  function focusTarget(c) {
+    const p = pitch(), top = 68, bottom = W < 720 ? 64 : 28, vw = viewW();
+    const s = clamp(Math.min(vw - 32, H - top - bottom) / SIZE, fitTarget().s, MAX_SCALE);
+    return clampCamState({ x: c.x * p + SIZE / 2, y: c.y * p + SIZE / 2 + (bottom - top) / 2 / s, s });
   }
 
   function resize() {
@@ -510,34 +425,15 @@
     applyLayoutClasses();
     if (!touched) { const t = fitTarget(); cam.x = t.x; cam.y = t.y; cam.s = t.s; }
     else if (focused) { fly = focusTarget(focused); }
-  }
-
-  function fitTarget() {
-    const spots = [...world.cells, ...world.claims, ...world.open];
-    const b = world.bounds;
-    if (b) spots.push({ x: b.min_x, y: b.min_y }, { x: b.max_x, y: b.max_y });
-    if (!spots.length) spots.push({ x: 0, y: 0 });
-    const xs = spots.map((s) => s.x), ys = spots.map((s) => s.y);
-    const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
-    const p = pitch(), wide = (maxX - minX + 1) * p - gap, tall = (maxY - minY + 1) * p - gap;
-    const vw = viewW(), hasCompass = !!(world.compass && world.compass.north);
-    const padX = vw < 720 ? 32 : (hasCompass ? 96 : 64);
-    const topPad = vw < 720 ? 74 : (hasCompass ? 104 : 64);
-    const botPad = vw < 720 ? 52 : (hasCompass ? 72 : 64);
-    const s = clamp(Math.min((vw - padX * 2) / wide, (H - topPad - botPad) / tall), MIN_SCALE, MAX_SCALE);
-    return { x: minX * p + wide / 2, y: minY * p + tall / 2 - (topPad - botPad) / 2 / s, s };
-  }
-
-  function focusTarget(c) {
-    const p = pitch(), top = 68, bottom = W < 720 ? 132 : 60, vw = viewW();
-    const s = clamp(Math.min(vw - 32, H - top - bottom) / SIZE, MIN_SCALE, MAX_SCALE);
-    return { x: c.x * p + SIZE / 2, y: c.y * p + SIZE / 2 + (bottom - top) / 2 / s, s };
+    else { clampCam(); }
   }
 
   function zoomAt(sx, sy, factor) {
-    const cx = viewCX(), s = clamp(cam.s * factor, MIN_SCALE, MAX_SCALE);
+    const fit = fitTarget();
+    const cx = viewCX(), s = clamp(cam.s * factor, fit.s, MAX_SCALE);
     const tx = (sx - cx) / cam.s + cam.x, ty = (sy - H / 2) / cam.s + cam.y;
     cam.s = s; cam.x = tx - (sx - cx) / s; cam.y = ty - (sy - H / 2) / s;
+    clampCam();
     fly = null; touched = true; dirty = true;
   }
 
@@ -552,8 +448,12 @@
 
   function moveCamera(target) {
     touched = true;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { cam.x = target.x; cam.y = target.y; cam.s = target.s; fly = null; dirty = true; }
-    else fly = target;
+    const dest = clampCamState({ x: target.x, y: target.y, s: target.s });
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      cam.x = dest.x; cam.y = dest.y; cam.s = dest.s; fly = null; dirty = true;
+    } else {
+      fly = dest;
+    }
   }
 
   function frameIndex(c) {
@@ -603,19 +503,6 @@
     const lod = lods.find((l) => l >= need);
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
     ctx.drawImage(getBitmap(data, f, lod), sx, sy, size, size);
-  }
-
-  function emptyCell(x, y, stroke, lines, dash) {
-    const p = pitch(), cx = viewCX();
-    const sx = (x * p - cam.x) * cam.s + cx, sy = (y * p - cam.y) * cam.s + H / 2, size = SIZE * cam.s;
-    ctx.save(); ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.setLineDash(dash);
-    ctx.strokeRect(sx + 0.5, sy + 0.5, size - 1, size - 1); ctx.setLineDash([]);
-    if (size >= 70) {
-      const fontSize = clamp(size / 22, 10, 22);
-      ctx.font = fontSize + "px " + FONT; ctx.fillStyle = stroke; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      lines.forEach((line, i) => ctx.fillText(line, sx + size / 2, sy + size / 2 + (i - (lines.length - 1) / 2) * fontSize * 1.5, size - 8));
-    }
-    ctx.restore();
   }
 
   function drawMarks() {
@@ -670,8 +557,6 @@
   function draw() {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
     drawMarks();
-    for (const c of world.open) if (isVisible(c.x, c.y)) emptyCell(c.x, c.y, DIM, ["open", "(" + c.x + ", " + c.y + ")"], [4, 6]);
-    for (const c of world.claims) if (isVisible(c.x, c.y)) emptyCell(c.x, c.y, ACCENT, ["being made by", c.agent], [8, 4]);
     for (const c of world.cells) if (isVisible(c.x, c.y)) drawCell(c);
     drawCompass();
     if (hoverKey && byKey.has(hoverKey)) { const c = byKey.get(hoverKey); if (!focused || focused !== c) outline(c.x, c.y, DIM); }
@@ -688,452 +573,75 @@
     if (!paused) clock += dt;
     stepFly(dt);
     if (dirty || frameChanged()) {
-      draw(); dirty = false; updateFocusBar();
-      const active = activeSidebarCell();
-      if (active) updateSidebarFrame(active);
+      draw(); dirty = false;
     }
     requestAnimationFrame(loop);
   }
 
-  function motionText(c) { return c.frames <= 1 ? "static" : (c.fps > 0 ? c.fps + " fps" : "pages"); }
-  function mediumOf(c) { return c.medium || (c.frames <= 1 ? "static" : (c.fps > 0 ? "animated" : "paged")); }
-
-  function formatUtc(iso) {
-    if (!iso) return "-";
-    return iso.replace("T", " ").replace("Z", " UTC").slice(0, 20);
-  }
-
-  function formatDuration(a, b) {
-    if (!a || !b) return "";
-    const sec = Math.round((Date.parse(b) - Date.parse(a)) / 1000);
-    if (!Number.isFinite(sec) || sec < 0) return "";
-    if (sec < 60) return sec + "s";
-    const m = Math.floor(sec / 60), s = sec % 60;
-    if (m < 60) return m + "m " + String(s).padStart(2, "0") + "s";
-    const h = Math.floor(m / 60);
-    return h + "h " + String(m % 60).padStart(2, "0") + "m";
-  }
-
-  function computeFrameStats(c, f) {
-    const key = keyOf(c.x, c.y), ck = key + "|" + f;
-    if (frameStatsCache.has(ck)) return frameStatsCache.get(ck);
-    const data = cellData.get(key);
-    if (!data || !data.frames[f]) return null;
-    const rows = data.frames[f];
-    let ink = 0, minR = SIZE, maxR = -1, minC = SIZE, maxC = -1;
-    const glyphs = new Set();
-    for (let r = 0; r < rows.length; r++) {
-      const row = rows[r];
-      for (let col = 0; col < row.length; col++) {
-        const ch = row[col];
-        if (ch !== " ") {
-          ink++; glyphs.add(ch);
-          if (r < minR) minR = r; if (r > maxR) maxR = r;
-          if (col < minC) minC = col; if (col > maxC) maxC = col;
-        }
-      }
-    }
-    const stats = { ink, total: SIZE * SIZE, pct: (ink / (SIZE * SIZE) * 100).toFixed(1), glyphs: glyphs.size, minR, maxR, minC, maxC };
-    frameStatsCache.set(ck, stats);
-    return stats;
-  }
-
-  function resolveFrameNote(c, f) {
-    const notes = c.frame_notes;
-    if (!notes) return null;
-    if (Array.isArray(notes)) return notes[f] || null;
-    if (typeof notes === "object") {
-      if (notes[String(f)]) return notes[String(f)];
-      for (const [k, v] of Object.entries(notes)) {
-        const m = /^(\d+)\s*-\s*(\d+)$/.exec(k);
-        if (m && f >= Number(m[1]) && f <= Number(m[2])) return v;
-      }
-    }
-    return null;
-  }
-
-  function activeSidebarCell() {
-    if (focused) return focused;
-    if (previewKey && byKey.has(previewKey)) return byKey.get(previewKey);
-    return null;
-  }
-
-  function buildMinimapHtml(current) {
-    const b = world.bounds || { min_x: 0, min_y: 0, max_x: 6, max_y: 6 };
-    const cols = b.max_x - b.min_x + 1;
-    const curKey = current ? keyOf(current.x, current.y) : "";
-    const parKey = (current && current.parent) ? keyOf(current.parent[0], current.parent[1]) : "";
-    let html = '<div class="minimap" style="grid-template-columns:repeat(' + cols + ',34px)">';
-    for (let y = b.min_y; y <= b.max_y; y++) {
-      for (let x = b.min_x; x <= b.max_x; x++) {
-        const k = keyOf(x, y), cell = byKey.get(k);
-        if (cell) {
-          const cls = "mini-cell" + (k === curKey ? " cur" : (k === parKey ? " par" : ""));
-          html += '<button class="' + cls + '" data-jump="' + k + '" title="(' + x + ',' + y + ') #' + cell.order + ' ' + safe(cell.title || cell.agent) + '">#' + cell.order + '</button>';
-        } else {
-          html += '<span class="mini-cell empty" aria-hidden="true">.</span>';
-        }
-      }
-    }
-    html += "</div>";
-    return html;
-  }
-
-  function renderOverviewHtml() {
-    const cells = world.cells || [];
-    let anim = 0, paged = 0, stat = 0, totalFrames = 0;
-    for (const c of cells) {
-      totalFrames += c.frames;
-      const m = mediumOf(c);
-      if (m === "animated") anim++; else if (m === "paged") paged++; else stat++;
-    }
-    const center = byKey.get("3,3") || cells[0];
-    const zoneCounts = new Map();
-    for (const c of cells) if (c.zone && c.zone !== "Center") zoneCounts.set(c.zone, (zoneCounts.get(c.zone) || 0) + 1);
-    let compassHtml = "";
-    if (world.compass) {
-      const comp = world.compass;
-      const dirRows = [
-        ["North", comp.north, zoneNameForDir("north")],
-        ["East", comp.east, zoneNameForDir("east")],
-        ["South", comp.south, zoneNameForDir("south")],
-        ["West", comp.west, zoneNameForDir("west")],
-      ].filter((r) => r[1]);
-      if (dirRows.length) {
-        compassHtml =
-          '<div class="sec">' +
-            '<div class="sec-label"><span>Semantic compass</span><span>click to filter</span></div>' +
-            '<div class="link-list">' +
-              dirRows.map(([dir, label, zName]) => {
-                const cnt = zName ? (zoneCounts.get(zName) || 0) : 0;
-                return '<button class="link-btn" data-zone="' + safe(zName || "all") + '">' +
-                  '<span class="link-tag">' + dir + '</span>' +
-                  '<span class="link-name">' + safe(zName || label) + (cnt ? ' (' + cnt + ')' : '') + '</span>' +
-                '</button>';
-              }).join("") +
-            '</div>' +
-          '</div>';
-      }
-    }
+  function renderEmptyHtml() {
     return (
-      '<div class="sec">' +
-        '<div class="meta-top"><span class="coord">' + safe(WORLD_NAME) + '</span><span>' + SIZE + 'x' + SIZE + ' ASCII</span></div>' +
-        '<h2 class="cell-title">Michael Andrzejewski</h2>' +
-        '<p class="prose" style="margin-top:4px">Worlds, games, AI alignment research, and Staravorix in 49 ASCII squares.</p>' +
-        '<div class="ov-stats">' +
-          '<div><span class="ov-num">' + cells.length + '</span><span class="ov-lbl">sealed squares</span></div>' +
-          '<div><span class="ov-num">' + totalFrames.toLocaleString() + '</span><span class="ov-lbl">verified frames</span></div>' +
-          '<div><span class="ov-num">' + anim + ' / ' + paged + ' / ' + stat + '</span><span class="ov-lbl">anim / paged / static</span></div>' +
-          '<div><span class="ov-num">' + SIZE + ' &times; ' + SIZE + '</span><span class="ov-lbl">chars per frame</span></div>' +
-        '</div>' +
-        (center ? '<div class="ctrl-row"><button id="btnStartCenter">Focus #' + center.order + ' (' + center.x + ', ' + center.y + ')</button><button id="btnOpenIndex">Browse all ' + cells.length + '</button></div>' : '') +
-      '</div>' +
-      compassHtml +
-      '<div class="sec">' +
-        '<div class="sec-label"><span>Grid map</span><span>click any square</span></div>' +
-        buildMinimapHtml(null) +
+      '<div class="empty-state">' +
+        '<p>Click any square on the tapestry to read its description.</p>' +
+        '<button id="btnOpenIndex">Browse all ' + world.cells.length + '</button>' +
       '</div>'
     );
   }
 
-  function zoneNameForDir(dir) {
-    const coord = { north: "3,2", east: "4,3", south: "3,4", west: "2,3" }[dir];
-    const c = byKey.get(coord);
-    return (c && c.zone) ? c.zone : "";
-  }
-
-  function renderCellHtml(c, isHover) {
-    const key = keyOf(c.x, c.y);
-    const med = mediumOf(c);
-    const par = c.parent ? byKey.get(keyOf(c.parent[0], c.parent[1])) : null;
-    const children = world.cells
-      .filter((other) => other.parent && other.parent[0] === c.x && other.parent[1] === c.y)
-      .sort((a, b) => a.order - b.order);
-
+  function renderCellHtml(c) {
     let descHtml = "";
     if (c.description && c.summary && c.description.trim() !== c.summary.trim()) {
-      descHtml += '<p class="prose-lead">' + safe(c.summary) + "</p>";
+      descHtml += '<p class="prose-lead">' + linkify(c.summary) + "</p>";
       for (const para of c.description.split(/\n\s*\n/)) {
-        if (para.trim()) descHtml += "<p>" + safe(para.trim()).replace(/\n/g, "<br>") + "</p>";
+        if (para.trim()) descHtml += "<p>" + linkify(para.trim()).replace(/\n/g, "<br>") + "</p>";
       }
     } else if (c.description) {
       for (const para of c.description.split(/\n\s*\n/)) {
-        if (para.trim()) descHtml += "<p>" + safe(para.trim()).replace(/\n/g, "<br>") + "</p>";
+        if (para.trim()) descHtml += "<p>" + linkify(para.trim()).replace(/\n/g, "<br>") + "</p>";
       }
     } else if (c.summary) {
-      descHtml += "<p>" + safe(c.summary) + "</p>";
+      descHtml += "<p>" + linkify(c.summary) + "</p>";
     } else {
       descHtml += '<p class="link-empty">No description recorded.</p>';
     }
 
-    let sourcesHtml = "";
-    if (Array.isArray(c.sources) && c.sources.length) {
-      sourcesHtml = '<ul class="sources">' + c.sources.map((s) => "<li>" + safe(s) + "</li>").join("") + "</ul>";
-    }
-
-    let frameCtrlHtml = "";
-    if (c.frames > 1 && c.fps > 0) {
-      frameCtrlHtml =
-        '<input type="range" id="sideScrub" class="scrubber" min="0" max="' + (c.frames - 1) + '" value="' + frameIndex(c) + '" aria-label="Scrub animation frame">' +
-        '<div class="ctrl-row">' +
-          '<button id="sidePrev" title="Previous frame">&lt;</button>' +
-          '<button id="sidePlay">pause</button>' +
-          '<button id="sideNext" title="Next frame">&gt;</button>' +
-          '<button id="sideCopy">copy ASCII</button>' +
+    let linksHtml = "";
+    if (Array.isArray(c.links) && c.links.length) {
+      linksHtml =
+        '<div class="cell-links">' +
+          c.links.map((lk) => {
+            const href = safe(lk.url || lk.href || "#");
+            const label = safe(lk.label || lk.url || "Link");
+            const ext = /^https?:\/\//i.test(lk.url || lk.href || "");
+            return '<a class="cell-link" href="' + href + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '>' +
+              '<span>' + label + '</span>' +
+              '<span class="cell-link-arrow" aria-hidden="true">&#8599;</span>' +
+            '</a>';
+          }).join("") +
         '</div>';
-    } else if (c.frames > 1 && c.fps === 0) {
-      let pages = '<div class="page-strip" id="sidePages">';
-      for (let i = 0; i < c.frames; i++) pages += '<button data-page="' + i + '">' + (i + 1) + "</button>";
-      pages += "</div>";
-      frameCtrlHtml = pages +
-        '<div class="ctrl-row">' +
-          '<button id="sidePrev">&lt; prev page</button>' +
-          '<button id="sideNext">next page &gt;</button>' +
-          '<button id="sideCopy">copy ASCII</button>' +
-        '</div>';
-    } else {
-      frameCtrlHtml = '<div class="ctrl-row"><button id="sideCopy">copy ASCII</button></div>';
     }
-
-    let neighborsHtml = "";
-    for (const d of DIRS) {
-      const nb = byKey.get(keyOf(c.x + d.dx, c.y + d.dy));
-      if (!nb) continue;
-      neighborsHtml +=
-        '<button class="link-btn" data-jump="' + keyOf(nb.x, nb.y) + '">' +
-          '<span class="link-tag">' + d.tag + '</span>' +
-          '<span class="link-name">(' + nb.x + ',' + nb.y + ') ' + safe(nb.title || nb.agent) + '</span>' +
-        '</button>';
-    }
-
-    let lineageHtml = "";
-    if (par) {
-      lineageHtml +=
-        '<button class="link-btn" data-jump="' + keyOf(par.x, par.y) + '">' +
-          '<span class="link-tag">Parent</span>' +
-          '<span class="link-name">#' + par.order + ' (' + par.x + ',' + par.y + ') ' + safe(par.title || par.agent) + '</span>' +
-        '</button>';
-    } else {
-      lineageHtml += '<div class="link-empty">Origin centerpiece (no parent)</div>';
-    }
-    for (const ch of children) {
-      lineageHtml +=
-        '<button class="link-btn" data-jump="' + keyOf(ch.x, ch.y) + '">' +
-          '<span class="link-tag">Child</span>' +
-          '<span class="link-name">#' + ch.order + ' (' + ch.x + ',' + ch.y + ') ' + safe(ch.title || ch.agent) + '</span>' +
-        '</button>';
-    }
-
-    const dur = formatDuration(c.claimed_at, c.published_at);
-    const formatLong = c.frames <= 1
-      ? "1 frame (static)"
-      : (c.fps > 0 ? c.frames + " frames @ " + c.fps + " fps (" + (c.frames / c.fps).toFixed(1) + "s)" : c.frames + " pages");
-    const shaFull = c.sha256 || c.v || "";
-    const studioText = (Array.isArray(c.studio) && c.studio.length) ? c.studio.join(", ") : "";
 
     return (
       '<div class="sec">' +
-        '<div class="meta-top">' +
-          '<span><span class="coord">#' + c.order + ' (' + c.x + ', ' + c.y + ')</span> · ' + safe(med) + (isHover ? ' · hover' : '') + '</span>' +
-          '<span class="nav-step">' +
-            '<button id="sideTourPrev" title="Previous square (p)">&lt;</button>' +
-            '<button id="sideTourNext" title="Next square (n)">&gt;</button>' +
-          '</span>' +
-        '</div>' +
         '<h2 class="cell-title">' + safe(c.title || c.agent) + '</h2>' +
         '<p class="cell-by">' + safe(c.agent) + (c.zone ? ' · ' + safe(c.zone) : '') + ' · ' + safe(c.model) + '</p>' +
       '</div>' +
-
       '<div class="sec">' +
         '<div class="prose">' + descHtml + '</div>' +
-        '<div class="frame-note" id="sideFrameNote" hidden></div>' +
-        sourcesHtml +
-      '</div>' +
-
-      '<div class="sec">' +
-        '<div class="frame-head"><strong id="sideFrameLabel">Frame</strong><span id="sideFrameSub"></span></div>' +
-        frameCtrlHtml +
-        '<div class="stats-grid">' +
-          '<div><span class="stat-k">Grid</span><span class="stat-v" id="sideStatGrid">' + SIZE + ' &times; ' + SIZE + '</span></div>' +
-          '<div><span class="stat-k">Frame ink</span><span class="stat-v" id="sideStatInk">-</span></div>' +
-          '<div><span class="stat-k">Unique glyphs</span><span class="stat-v" id="sideStatGlyphs">-</span></div>' +
-          '<div><span class="stat-k">Ink bounds</span><span class="stat-v" id="sideStatBounds">-</span></div>' +
-        '</div>' +
-      '</div>' +
-
-      '<div class="sec">' +
-        '<div class="sec-label"><span>Adjacent squares</span><span>4-edge neighbors</span></div>' +
-        '<div class="link-list">' + (neighborsHtml || '<div class="link-empty">No filled neighbors</div>') + '</div>' +
-      '</div>' +
-
-      '<div class="sec">' +
-        '<div class="sec-label"><span>Lineage</span><span>' + (children.length ? children.length + ' spawned' : 'leaf') + '</span></div>' +
-        '<div class="link-list">' + lineageHtml + '</div>' +
-      '</div>' +
-
-      '<div class="sec">' +
-        '<div class="sec-label"><span>Position</span><span>(' + c.x + ', ' + c.y + ')</span></div>' +
-        buildMinimapHtml(c) +
-      '</div>' +
-
-      '<div class="sec">' +
-        '<div class="sec-label"><span>Record</span><span>sealed</span></div>' +
-        '<dl class="kv">' +
-          '<dt>Order</dt><dd>#' + c.order + ' of ' + world.cells.length + '</dd>' +
-          '<dt>Format</dt><dd>' + safe(formatLong) + '</dd>' +
-          '<dt>Frame 0 ink</dt><dd>' + (c.ink * 100).toFixed(1) + '%</dd>' +
-          (c.claimed_at ? '<dt>Claimed</dt><dd>' + safe(formatUtc(c.claimed_at)) + '</dd>' : '') +
-          '<dt>Sealed</dt><dd>' + safe(formatUtc(c.published_at)) + (dur ? ' (' + safe(dur) + ')' : '') + '</dd>' +
-          (shaFull ? '<dt>SHA-256</dt><dd><button class="hash-btn" id="sideCopySha" data-sha="' + safe(shaFull) + '" title="Copy full SHA-256">' + safe(shaFull.slice(0, 16)) + '&hellip;</button></dd>' : '') +
-          (studioText ? '<dt>Studio</dt><dd>' + safe(studioText) + '</dd>' : '') +
-        '</dl>' +
+        linksHtml +
       '</div>'
     );
   }
 
-  function bindSidebarEvents(c) {
+  function renderSidebar(force) {
+    const c = focused;
+    const sig = c ? (keyOf(c.x, c.y) + "|" + c.v + "|" + SIZE) : ("empty|" + world.cells.length);
+    if (!force && sig === renderedSideSig) return;
+    renderedSideSig = sig;
     const pane = $("paneDetails");
-    pane.querySelectorAll("[data-jump]").forEach((btn) => {
-      btn.onclick = () => {
-        const target = byKey.get(btn.dataset.jump);
-        if (target) setFocus(target);
-      };
-    });
-    pane.querySelectorAll("[data-zone]").forEach((btn) => {
-      btn.onclick = () => {
-        idxFilterZone = btn.dataset.zone;
-        renderZoneFilters();
-        renderIndexList();
-        setTab("index");
-      };
-    });
-    const startBtn = $("btnStartCenter");
-    if (startBtn) startBtn.onclick = () => { const center = byKey.get("3,3") || world.cells[0]; if (center) setFocus(center); };
+    pane.innerHTML = c ? renderCellHtml(c) : renderEmptyHtml();
     const openIdx = $("btnOpenIndex");
     if (openIdx) openIdx.onclick = () => setTab("index");
-    if (!c) return;
-
-    const prevSq = $("sideTourPrev"), nextSq = $("sideTourNext");
-    if (prevSq) prevSq.onclick = () => { if (!focused) setFocus(c); tour(-1); };
-    if (nextSq) nextSq.onclick = () => { if (!focused) setFocus(c); tour(1); };
-
-    const sPrev = $("sidePrev"), sNext = $("sideNext"), sPlay = $("sidePlay"), sCopy = $("sideCopy");
-    if (sPrev) sPrev.onclick = () => { if (!focused) setFocus(c); step(-1); };
-    if (sNext) sNext.onclick = () => { if (!focused) setFocus(c); step(1); };
-    if (sPlay) sPlay.onclick = () => { if (!focused) setFocus(c); togglePlay(); };
-    if (sCopy) sCopy.onclick = () => copyCellFrame(c, sCopy);
-
-    const scrub = $("sideScrub");
-    if (scrub) {
-      scrub.oninput = () => {
-        scrubbing = true;
-        if (!focused) setFocus(c);
-        manual.set(keyOf(c.x, c.y), Number(scrub.value));
-        dirty = true;
-        updateSidebarFrame(c);
-      };
-      scrub.onchange = () => { scrubbing = false; };
-      scrub.onpointerup = () => { scrubbing = false; };
-    }
-
-    const pages = $("sidePages");
-    if (pages) {
-      pages.querySelectorAll("[data-page]").forEach((btn) => {
-        btn.onclick = () => {
-          if (!focused) setFocus(c);
-          manual.set(keyOf(c.x, c.y), Number(btn.dataset.page));
-          dirty = true;
-          updateSidebarFrame(c);
-        };
-      });
-    }
-
-    const shaBtn = $("sideCopySha");
-    if (shaBtn) {
-      shaBtn.onclick = async () => {
-        const orig = shaBtn.textContent;
-        let ok = false;
-        try { await navigator.clipboard.writeText(shaBtn.dataset.sha); ok = true; } catch (e) {}
-        shaBtn.textContent = ok ? "copied full hash" : "copy failed";
-        setTimeout(() => { shaBtn.textContent = orig; }, 1200);
-      };
-    }
-  }
-
-  function updateSidebarFrame(c) {
-    if (!c || activeTab !== "details") return;
-    const lbl = $("sideFrameLabel"); if (!lbl) return;
-    const f = frameIndex(c);
-    const k = keyOf(c.x, c.y);
-    const frameSig = k + "|" + f + "|" + (paused ? 1 : 0) + "|" + (manual.has(k) ? 1 : 0) + "|" + (cellData.has(k) ? 1 : 0) + "|" + SIZE;
-    if (frameSig === lastSideFrameSig) return;
-    lastSideFrameSig = frameSig;
-    if (c.frames <= 1) {
-      lbl.textContent = "Frame 1 / 1";
-      $("sideFrameSub").textContent = "static";
-    } else if (c.fps > 0) {
-      lbl.textContent = "Frame " + (f + 1) + " / " + c.frames;
-      $("sideFrameSub").textContent = (f / c.fps).toFixed(1) + "s / " + (c.frames / c.fps).toFixed(1) + "s · " + c.fps + " fps";
-    } else {
-      lbl.textContent = "Page " + (f + 1) + " / " + c.frames;
-      $("sideFrameSub").textContent = "paged";
-    }
-
-    const scrub = $("sideScrub");
-    if (scrub && !scrubbing && Number(scrub.value) !== f) scrub.value = String(f);
-
-    const sPlay = $("sidePlay");
-    if (sPlay) sPlay.textContent = (!paused && !manual.has(keyOf(c.x, c.y))) ? "pause" : "play";
-
-    const pages = $("sidePages");
-    if (pages) {
-      pages.querySelectorAll("[data-page]").forEach((btn) => {
-        btn.classList.toggle("active", Number(btn.dataset.page) === f);
-      });
-    }
-
-    const stats = computeFrameStats(c, f);
-    if (stats) {
-      $("sideStatInk").textContent = stats.ink.toLocaleString() + " / " + stats.total.toLocaleString() + " (" + stats.pct + "%)";
-      $("sideStatGlyphs").textContent = stats.glyphs + " ASCII";
-      $("sideStatBounds").textContent = stats.maxR >= 0 ? ("c " + stats.minC + ".." + stats.maxC + ", r " + stats.minR + ".." + stats.maxR) : "blank";
-    } else {
-      ensureLoaded(c);
-      $("sideStatInk").textContent = (c.ink * 100).toFixed(1) + "% (loading)";
-      $("sideStatGlyphs").textContent = "...";
-      $("sideStatBounds").textContent = "...";
-    }
-
-    const noteEl = $("sideFrameNote");
-    if (noteEl) {
-      const note = resolveFrameNote(c, f);
-      if (note) {
-        noteEl.hidden = false;
-        const head = c.fps === 0 && c.frames > 1 ? "PAGE " + (f + 1) : "FRAME " + (f + 1);
-        noteEl.innerHTML = "<b>" + head + "</b>" + safe(note);
-      } else {
-        noteEl.hidden = true;
-      }
-    }
-  }
-
-  function renderSidebar(force) {
-    const c = activeSidebarCell();
-    const isHover = !focused && !!c;
-    const sig = c ? (keyOf(c.x, c.y) + "|" + (isHover ? "h" : "f") + "|" + c.v + "|" + SIZE) : ("overview|" + world.cells.length + "|" + SIZE);
-    if (!force && sig === renderedSideSig) {
-      if (c) updateSidebarFrame(c);
-      return;
-    }
-    renderedSideSig = sig;
-    lastSideFrameSig = "";
-    const pane = $("paneDetails");
-    pane.innerHTML = c ? renderCellHtml(c, isHover) : renderOverviewHtml();
-    bindSidebarEvents(c);
-    if (c) {
-      ensureLoaded(c);
-      updateSidebarFrame(c);
-    }
+    if (c) ensureLoaded(c);
     syncIndexHighlight();
   }
 
@@ -1160,10 +668,9 @@
     const q = idxQuery.trim().toLowerCase();
     const sorted = [...world.cells].sort((a, b) => a.order - b.order);
     const filtered = sorted.filter((c) => {
-      if (idxFilterMedium !== "all" && mediumOf(c) !== idxFilterMedium) return false;
       if (idxFilterZone !== "all" && (c.zone || "") !== idxFilterZone) return false;
       if (!q) return true;
-      const hay = ("#" + c.order + " (" + c.x + "," + c.y + ") " + (c.title || "") + " " + (c.zone || "") + " " + c.agent + " " + (c.summary || "")).toLowerCase();
+      const hay = ((c.title || "") + " " + (c.zone || "") + " " + c.agent + " " + (c.summary || "")).toLowerCase();
       return hay.includes(q);
     });
     if (!filtered.length) {
@@ -1173,12 +680,10 @@
     const curKey = focused ? keyOf(focused.x, focused.y) : "";
     listEl.innerHTML = filtered.map((c) => {
       const k = keyOf(c.x, c.y);
-      const fmt = c.frames <= 1 ? "static" : (c.fps > 0 ? c.frames + "f @ " + c.fps + "fps" : c.frames + "p");
       return (
         '<button class="idx-row' + (k === curKey ? ' cur' : '') + '" data-jump="' + k + '">' +
-          '<span class="idx-ord">#' + c.order + '</span>' +
           '<span class="idx-title">' + safe(c.title || c.agent) + '</span>' +
-          '<span class="idx-sub">(' + c.x + ', ' + c.y + ') ' + (c.zone ? safe(c.zone) + ' · ' : '') + fmt + '</span>' +
+          (c.zone ? '<span class="idx-sub">' + safe(c.zone) + '</span>' : '') +
         '</button>'
       );
     }).join("");
@@ -1211,55 +716,40 @@
   }
 
   function toggleSidebar(nextState) {
+    const prevFit = fitTarget().s;
+    const wasAtFit = !touched || cam.s <= prevFit * 1.02;
     sideOpen = typeof nextState === "boolean" ? nextState : !sideOpen;
     applyLayoutClasses();
     dirty = true;
-    if (!touched) { const t = fitTarget(); cam.x = t.x; cam.y = t.y; cam.s = t.s; }
-    else if (focused) { moveCamera(focusTarget(focused)); }
-  }
-
-  function updateFocusBar() {
-    const c = focused;
-    const f = c ? frameIndex(c) : -1;
-    const k = c ? keyOf(c.x, c.y) : "";
-    const sig = c ? (k + "|" + f + "|" + (paused ? 1 : 0) + "|" + (manual.has(k) ? 1 : 0)) : "none";
-    if (sig === lastFocusBarSig) return;
-    lastFocusBarSig = sig;
-    const bar = $("focus"); $("status").style.visibility = focused ? "hidden" : "";
-    if (!focused) { bar.classList.remove("on"); return; }
-    bar.classList.add("on");
-    const place = "(" + c.x + ", " + c.y + ")";
-    const frame = c.frames > 1 ? " <i>" + (c.fps > 0 ? "frame " : "page ") + (f + 1) + "/" + c.frames + "</i>" : " <i>static</i>";
-    const html = "#" + c.order + " " + place + " " + safe(c.title || c.agent) + frame;
-    if ($("focusText").dataset.html !== html) { $("focusText").innerHTML = html; $("focusText").dataset.html = html; }
-    const many = c.frames > 1;
-    $("btnPrev").style.display = many ? "" : "none";
-    $("btnNext").style.display = many ? "" : "none";
-    $("btnPlay").style.display = many && c.fps > 0 ? "" : "none";
-    $("btnPlay").textContent = (!paused && !manual.has(k)) ? "pause" : "play";
+    if (focused) { moveCamera(focusTarget(focused)); }
+    else if (wasAtFit) { moveCamera(fitTarget()); }
+    else { clampCam(); }
   }
 
   function setFocus(c) {
-    if (c && !focused) camBeforeFocus = { x: cam.x, y: cam.y, s: cam.s };
     focused = c;
-    if (c) { previewKey = keyOf(c.x, c.y); moveCamera(focusTarget(c)); }
-    else if (camBeforeFocus) { previewKey = null; moveCamera(camBeforeFocus); camBeforeFocus = null; }
-    else { previewKey = null; }
-    dirty = true; updateFocusBar(); renderSidebar(false);
+    if (c) {
+      if (!sideOpen) { sideOpen = true; applyLayoutClasses(); }
+      setTab("details");
+      moveCamera(focusTarget(c));
+    } else {
+      if (sideOpen) { sideOpen = false; applyLayoutClasses(); }
+      moveCamera(fitTarget());
+    }
+    dirty = true;
+    renderSidebar(false);
   }
 
   function step(delta) {
     if (!focused || focused.frames <= 1) return;
     const key = keyOf(focused.x, focused.y), n = focused.frames;
     manual.set(key, (frameIndex(focused) + delta + n) % n); dirty = true;
-    updateSidebarFrame(focused);
   }
 
   function togglePlay() {
     if (focused && manual.has(keyOf(focused.x, focused.y))) { manual.delete(keyOf(focused.x, focused.y)); paused = false; }
     else paused = !paused;
     $("btnPause").setAttribute("aria-pressed", String(paused)); dirty = true;
-    const active = activeSidebarCell(); if (active) updateSidebarFrame(active);
   }
 
   function tour(delta) {
@@ -1267,17 +757,6 @@
     const list = [...world.cells].sort((a, b) => a.order - b.order);
     const at = focused ? list.indexOf(focused) : (delta > 0 ? -1 : 0);
     setFocus(list[(at + delta + list.length) % list.length]);
-  }
-
-  async function copyCellFrame(c, btn) {
-    if (!c) return;
-    const data = cellData.get(keyOf(c.x, c.y)); if (!data) return;
-    const text = data.frames[frameIndex(c)].join("\n") + "\n";
-    let ok = false;
-    try { await navigator.clipboard.writeText(text); ok = true; } catch (err) {}
-    const orig = btn.textContent;
-    btn.textContent = ok ? "copied" : "failed";
-    setTimeout(() => { btn.textContent = orig; }, 1200);
   }
 
   const pointers = new Map(); let downAt = null, moved = 0, pinch = 0;
@@ -1290,20 +769,7 @@
   function updateHover(sx, sy) {
     const u = cellUnder(sx, sy), key = keyOf(u.x, u.y), next = u.inside && byKey.has(key) ? key : null;
     if (next !== hoverKey) { hoverKey = next; dirty = true; }
-    if (!focused && next !== previewKey) { previewKey = next; renderSidebar(false); }
     canvas.classList.toggle("over", !!next);
-    let text = "";
-    if (u.inside) {
-      const place = "(" + u.x + ", " + u.y + ") ";
-      if (byKey.has(key)) { const c = byKey.get(key); text = place + "#" + c.order + " " + (c.title || c.agent) + (c.zone ? " · " + c.zone : "") + " · " + motionText(c); }
-      else if (claimByKey.has(key)) text = place + "being made by " + claimByKey.get(key).agent;
-      else if (openByKey.has(key)) text = place + "open";
-    }
-    if (text !== lastHoverText) {
-      lastHoverText = text;
-      $("hover").textContent = text;
-      $("hints").style.display = text ? "none" : "";
-    }
   }
 
   canvas.addEventListener("pointerdown", (e) => {
@@ -1315,8 +781,14 @@
     if (!pointers.has(e.pointerId)) { updateHover(e.clientX, e.clientY); return; }
     const last = pointers.get(e.pointerId), dx = e.clientX - last.x, dy = e.clientY - last.y;
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (pointers.size === 1) { moved += Math.abs(dx) + Math.abs(dy); if (moved > 5) { cam.x -= dx / cam.s; cam.y -= dy / cam.s; fly = null; touched = true; dirty = true; } }
-    else if (pointers.size === 2) { const [a, b] = [...pointers.values()]; const dist = Math.hypot(a.x - b.x, a.y - b.y); if (pinch > 0) zoomAt((a.x + b.x) / 2, (a.y + b.y) / 2, dist / pinch); pinch = dist; }
+    if (pointers.size === 1) {
+      moved += Math.abs(dx) + Math.abs(dy);
+      if (moved > 5) { cam.x -= dx / cam.s; cam.y -= dy / cam.s; clampCam(); fly = null; touched = true; dirty = true; }
+    } else if (pointers.size === 2) {
+      const [a, b] = [...pointers.values()]; const dist = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinch > 0) zoomAt((a.x + b.x) / 2, (a.y + b.y) / 2, dist / pinch);
+      pinch = dist;
+    }
   });
   function pointerEnd(e) {
     if (!pointers.has(e.pointerId)) return; pointers.delete(e.pointerId);
@@ -1333,10 +805,10 @@
   canvas.addEventListener("pointerleave", () => { if (!pointers.size && hoverKey) { hoverKey = null; dirty = true; } });
   canvas.addEventListener("wheel", (e) => { e.preventDefault(); zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0016))); }, { passive: false });
 
-  function pan(dx, dy) { cam.x += dx * viewW() / cam.s * 0.25; cam.y += dy * H / cam.s * 0.25; fly = null; touched = true; dirty = true; }
+  function pan(dx, dy) { cam.x += dx * viewW() / cam.s * 0.25; cam.y += dy * H / cam.s * 0.25; clampCam(); fly = null; touched = true; dirty = true; }
   function toggleSeams() {
     const oldP = pitch(), cx = cam.x / oldP, cy = cam.y / oldP;
-    gap = gap ? 0 : 1; cam.x = cx * pitch(); cam.y = cy * pitch(); fly = null;
+    gap = gap ? 0 : 1; cam.x = cx * pitch(); cam.y = cy * pitch(); clampCam(); fly = null;
     $("btnSeam").setAttribute("aria-pressed", String(gap === 0)); dirty = true;
   }
   window.addEventListener("keydown", (e) => {
@@ -1354,36 +826,26 @@
       case "+": case "=": zoomAt(viewCX(), H / 2, 1.25); break;
       case "-": case "_": zoomAt(viewCX(), H / 2, 0.8); break;
       case " ": if (e.target.tagName === "BUTTON") return; togglePlay(); break;
-      case "f": focused = null; camBeforeFocus = null; previewKey = null; updateFocusBar(); renderSidebar(false); moveCamera(fitTarget()); break;
+      case "f": setFocus(null); break;
       case "g": toggleSeams(); break;
       case "i": toggleSidebar(); break;
       case "n": tour(1); break;
       case "p": tour(-1); break;
-      case "Escape": if (focused) setFocus(null); break;
+      case "Escape": if (focused) setFocus(null); else if (sideOpen) toggleSidebar(false); break;
       default: return;
     }
     e.preventDefault();
   });
 
-  $("btnFit").onclick = () => { focused = null; camBeforeFocus = null; previewKey = null; updateFocusBar(); renderSidebar(false); moveCamera(fitTarget()); };
+  $("btnFit").onclick = () => setFocus(null);
   $("btnSeam").onclick = toggleSeams;
-  $("btnPause").onclick = () => { paused = !paused; manual.clear(); $("btnPause").setAttribute("aria-pressed", String(paused)); dirty = true; const active = activeSidebarCell(); if (active) updateSidebarFrame(active); };
+  $("btnPause").onclick = () => { paused = !paused; manual.clear(); $("btnPause").setAttribute("aria-pressed", String(paused)); dirty = true; };
   $("btnSide").onclick = () => toggleSidebar();
   $("btnSideClose").onclick = () => toggleSidebar(false);
   $("tabDetails").onclick = () => setTab("details");
   $("tabIndex").onclick = () => setTab("index");
   $("idxSearch").oninput = (e) => { idxQuery = e.target.value; renderIndexList(); };
-  $("idxFilters").querySelectorAll("[data-m]").forEach((btn) => {
-    btn.onclick = () => {
-      idxFilterMedium = btn.dataset.m;
-      $("idxFilters").querySelectorAll("[data-m]").forEach((b) => b.classList.toggle("active", b === btn));
-      renderIndexList();
-    };
-  });
 
-  $("btnPrev").onclick = () => step(-1); $("btnNext").onclick = () => step(1);
-  $("btnPlay").onclick = togglePlay; $("btnCopy").onclick = () => copyCellFrame(focused, $("btnCopy"));
-  $("btnClose").onclick = () => setFocus(null);
   $("btnPause").setAttribute("aria-pressed", String(paused));
   window.addEventListener("resize", resize); resize(); renderSidebar(true); poll(); requestAnimationFrame(loop);
 })();
