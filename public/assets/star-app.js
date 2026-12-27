@@ -1126,7 +1126,8 @@
     const f = tapFrameIndex(selectedShard, entry);
     const pCtx = drawerPreviewCanvas.getContext("2d");
     const sz = drawerPreviewCanvas.width;
-    const bmp = getTapTransparentBitmap(selectedShard, entry, f, false, selectedShard.atlasRow);
+    // Always draw tapestry art in crisp high-LOD pearl white (atlasRow = 0) for maximum legibility
+    const bmp = getTapTransparentBitmap(selectedShard, entry, f, true, 0);
     pCtx.clearRect(0, 0, sz, sz);
     pCtx.fillStyle = "#080a0f";
     pCtx.fillRect(0, 0, sz, sz);
@@ -1616,8 +1617,9 @@
         ctx.restore();
       }
 
-      // Highlighted/hovered or wind-blown chunks tint in pillar color; settled zoomed cards keep crisp warm pearl
-      const colorAtlasRow = (isSel || (maxWindRev > 0.22 && cardCohesion < 0.5)) ? sh.atlasRow : 0;
+      // Keep all tapestry images crisp pearl-white (atlasRow = 0) for maximum readability;
+      // pillar color lives on the border, glow halo, star ASCII, and headings.
+      const colorAtlasRow = 0;
       const wantHighLod = (totalPx * dpr) > 290;
       const useDirect = (totalPx / TAP_SIZE) > 9.5 && maxChunkDisp < 0.08;
       const bmp = useDirect ? null : getTapTransparentBitmap(sh, entry, tapF, wantHighLod, colorAtlasRow);
@@ -1655,12 +1657,6 @@
       if (cardCohesion > 0.02) {
         ctx.save();
         ctx.globalAlpha = cardCohesion;
-        if (isSel || isHov) {
-          ctx.globalCompositeOperation = "lighter";
-          ctx.fillStyle = `rgba(${cr},${cg},${cb},${isSel ? 0.09 : 0.045})`;
-          ctx.fillRect(avgSx - halfPx, avgSy - halfPx, totalPx, totalPx);
-          ctx.globalCompositeOperation = "source-over";
-        }
         ctx.strokeStyle = isSel
           ? `rgba(${pr},${pg},${pb},0.95)`
           : isHov
