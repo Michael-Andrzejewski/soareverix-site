@@ -1,4 +1,4 @@
-// Adds content hashes to asset URLs in public/index.html and public/karyon.html.
+// Adds content hashes to asset URLs in public/index.html, public/tapestry.html, and public/karyon.html.
 //
 // soareverix.com serves JS and CSS with a 4-hour browser cache but never caches
 // HTML, so without this a visitor can get new HTML running yesterday's code.
@@ -21,8 +21,18 @@ function stampFile(page, assets) {
 }
 
 stampFile('public/index.html', [
-  ['tapestry-data/index.js', 'public/tapestry-data/index.js'],
+  ['assets/star.css', 'public/assets/star.css'],
+  ['assets/star-data.js', 'public/assets/star-data.js'],
+  ['assets/star-shards.js', 'public/assets/star-shards.js'],
+  ['assets/star-content.js', 'public/assets/star-content.js'],
+  ['assets/star-app.js', 'public/assets/star-app.js'],
 ]);
+
+if (fs.existsSync('public/tapestry.html')) {
+  stampFile('public/tapestry.html', [
+    ['tapestry-data/index.js', 'public/tapestry-data/index.js'],
+  ]);
+}
 
 if (fs.existsSync('public/karyon.html')) {
   stampFile('public/karyon.html', [
